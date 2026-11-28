@@ -1,0 +1,15 @@
+sequenceDiagram
+    actor U as 用户
+    participant A as AuthService
+    participant P as PermissionService
+    participant AL as AuditLogService
+    participant DB as MySQL
+
+    U->>A: 登录
+    A->>DB: 校验用户和密码
+    A->>P: 查询角色和权限
+    P-->>A: 返回权限和数据范围
+    A-->>U: 返回登录结果
+    U->>P: 访问业务操作
+    P->>AL: 记录操作审计
+    AL->>DB: 写入 audit_log

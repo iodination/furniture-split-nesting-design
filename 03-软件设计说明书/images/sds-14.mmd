@@ -1,0 +1,16 @@
+sequenceDiagram
+    actor U as 操作人员
+    participant RW as ReportWorkService
+    participant P as ProcessService
+    participant DB as MySQL
+
+    U->>RW: 扫码报工(工单码/板件码, 工序)
+    RW->>DB: 校验 idempotent_key
+    alt 首次扫码
+        RW->>P: 校验工序顺序和状态
+        P->>DB: 写入 report_record 和 process_record
+        P-->>RW: 报工成功
+        RW-->>U: 返回报工结果
+    else 重复扫码
+        RW-->>U: 返回首次报工结果
+    end

@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>UI-PROD-01 扫码报工（线框）</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#fff;color:#333;font-family:"Microsoft YaHei","SimSun",sans-serif;font-size:13px}
+.canvas{width:1440px;height:900px;overflow:hidden;display:flex;flex-direction:column;border:1px solid #ccc}
+.topbar{height:48px;background:#f2f2f2;border-bottom:1px solid #ccc;display:flex;align-items:center;padding:0 16px;flex:0 0 48px}
+.topbar .logo{font-size:14px;font-weight:bold;letter-spacing:1px}
+.topbar .title{margin-left:14px;font-size:13px}
+.topbar .end{border:1px solid #333;background:#fff;padding:1px 6px;font-size:12px;margin-left:10px}
+.topbar .right{margin-left:auto;display:flex;gap:14px;font-size:12px}
+.crumb{height:40px;border-bottom:1px solid #ccc;display:flex;align-items:center;padding:0 16px;gap:6px;font-size:12px;flex:0 0 40px}
+.tag{border:1px solid #333;background:#f2f2f2;padding:1px 6px;font-size:12px;line-height:16px;display:inline-block;white-space:nowrap}
+.tag.solid{background:#333;color:#fff}
+.tag.ok{background:#333;color:#fff;font-weight:bold}
+.tag.big{font-size:13px;padding:2px 8px}
+.btn{border:1px solid #333;background:#fff;padding:3px 10px;font-size:12px;display:inline-block;white-space:nowrap;text-align:center}
+.btn.primary{background:#333;color:#fff}
+.btn.lg{padding:12px 14px;font-size:15px;font-weight:bold}
+.btn.dis{background:#f2f2f2;border-style:dashed}
+.tip{height:34px;flex:0 0 34px;border-top:1px solid #333;border-bottom:1px solid #333;background:#f2f2f2;display:flex;align-items:center;padding:0 16px;font-size:12px;gap:10px}
+.body{flex:1 1 auto;display:flex;gap:12px;padding:12px;overflow:hidden}
+.panel{border:1px solid #ccc;display:flex;flex-direction:column;overflow:hidden}
+.p1{width:400px;flex:0 0 400px}
+.p2{width:552px;flex:0 0 552px}
+.p3{width:440px;flex:0 0 440px}
+.panel .h{height:36px;flex:0 0 36px;background:#f2f2f2;border-bottom:1px solid #333;display:flex;align-items:center;padding:0 12px;font-weight:bold;font-size:13px}
+.panel .h .n{margin-left:auto;font-weight:normal;font-size:12px}
+.sec{padding:10px 12px;display:flex;flex-direction:column;gap:8px;border-bottom:1px solid #ccc}
+.sec .sh{font-size:12px;font-weight:bold}
+.scanbox{border:1px solid #333;height:92px;display:flex;flex-direction:column;justify-content:center;padding:0 14px;gap:6px;background:#f2f2f2}
+.scanbox .ph{font-size:16px;font-weight:bold}
+.scanbox .hint{font-size:11px}
+.input{border:1px solid #333;background:#fff;padding:8px 10px;font-size:14px;display:flex;align-items:center}
+.nodes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.node{border:1px solid #333;height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:15px;font-weight:bold;background:#fff}
+.node .s{font-size:11px;font-weight:normal}
+.node.sel{background:#333;color:#fff}
+.node.dis{background:#f2f2f2;border-style:dashed;font-weight:normal}
+.kv{display:flex;font-size:12px;gap:8px;border-bottom:1px dotted #ccc;padding:3px 0}
+.kv .k{width:84px;flex:0 0 84px}
+.kv .v{font-weight:bold}
+table{border-collapse:collapse;width:100%;table-layout:fixed}
+th,td{border-bottom:1px solid #ccc;border-right:1px solid #ccc;padding:0 6px;font-size:12px;height:32px;text-align:left;white-space:nowrap;overflow:hidden}
+th{background:#f2f2f2;font-weight:bold;height:30px;border-bottom:1px solid #333}
+td.c,th.c{text-align:center}
+.result{border:1px solid #333;padding:10px 12px;display:flex;flex-direction:column;gap:6px;background:#f2f2f2}
+.result .big{font-size:22px;font-weight:bold;letter-spacing:1px}
+.result .row{display:flex;gap:10px;align-items:center;font-size:12px}
+.resbox{padding:10px 12px;border:1px solid #ccc;display:flex;flex-direction:column;gap:6px}
+.resbox .t{font-size:13px;font-weight:bold}
+.resbox .d{font-size:12px}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 12px}
+.kpi{border:1px solid #ccc;padding:8px}
+.kpi .k{font-size:11px}
+.kpi .v{font-size:20px;font-weight:bold}
+.pfoot{margin-top:auto;border-top:1px solid #ccc;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.footer{height:32px;flex:0 0 32px;border-top:1px solid #ccc;background:#f2f2f2;display:flex;align-items:center;padding:0 16px;gap:20px;font-size:11px}
+.footer .r{margin-left:auto;display:flex;gap:14px}
+</style>
+</head>
+<body>
+<div class="canvas">
+
+  <div class="topbar">
+    <span class="logo">定制家具拆单与板材优化协同系统</span>
+    <span class="title">UI-PROD-01 扫码报工</span>
+    <span class="end">车间端 · PDA/平板横屏 · 1440×900</span>
+    <span class="right"><span>设备 PDA-07</span><span>角色：分拣工</span><span>孙七</span><span>2026-11-21 13:47</span></span>
+  </div>
+
+  <div class="crumb">
+    <span>车间首页</span><span>/</span><span>生产协同</span><span>/</span><span>扫码报工</span>
+    <span class="tag">单工步界面：一屏只做一个动作</span>
+    <span class="tag" style="margin-left:auto">键盘收起时保持扫码输入焦点（扫码枪直通）</span>
+  </div>
+
+  <!-- 提示条：离线缓存 -->
+  <div class="tip">
+    <span class="tag solid">离线</span>
+    <span>网络中断 4 分 20 秒：已缓存 5 条报工记录本地排队，恢复后按 scanTime 升序补传，重复记录由幂等键（板件码+工序+工单）去重，不重复计数。</span>
+    <span style="margin-left:auto">最后同步 13:43:05</span>
+  </div>
+
+  <div class="body">
+    <!-- 左：扫码 + 工序节点 -->
+    <div class="panel p1">
+      <div class="h">扫码报工<span class="n">工单 WO-2026-0417</span></div>
+
+      <div class="sec">
+        <div class="sh">① 扫描板件码（12 位）</div>
+        <div class="scanbox">
+          <span class="ph">001000402361</span>
+          <span class="hint">光标已就位 · 扫码枪直通 · 手工输入需点「人工录入」并填写原因</span>
+        </div>
+        <div class="row" style="display:flex;gap:8px">
+          <span class="btn" style="flex:1">人工录入</span>
+          <span class="btn" style="flex:1">清空重扫</span>
+        </div>
+      </div>
+
+      <div class="sec">
+        <div class="sh">② 选择工序节点（默认取工单当前待办节点）</div>
+        <div class="nodes">
+          <div class="node dis">开料<span class="s">已完成 36/36</span></div>
+          <div class="node sel">分拣<span class="s">待报 12 件</span></div>
+          <div class="node">封边<span class="s">未开始</span></div>
+          <div class="node">包装<span class="s">未开始</span></div>
+        </div>
+      </div>
+
+      <div class="sec">
+        <div class="sh">③ 工单与批次</div>
+        <div class="kv"><span class="k">工单号</span><span class="v">WO-2026-0417</span></div>
+        <div class="kv"><span class="k">订单 / 柜体</span><span class="v">ORD-2026-0001 / 主卧</span></div>
+        <div class="kv"><span class="k">报工批次</span><span class="v">SR-20261121-03</span></div>
+        <div class="kv"><span class="k">操作人 / 设备</span><span class="v">孙七 / PDA-07</span></div>
+      </div>
+
+      <div class="pfoot">
+        <span class="btn lg primary">确认报工（Enter）</span>
+        <span style="font-size:11px">按钮点击后立即置灰，显示 requestNo 尾号，防止重复提交。</span>
+      </div>
+    </div>
+
+    <!-- 中：最近扫描结果 + 流水 -->
+    <div class="panel p2">
+      <div class="h">最近一次扫描结果<span class="n">已处理 13:46:58</span></div>
+
+      <div class="sec">
+        <div class="result">
+          <div class="row"><span class="tag ok">报工成功</span><span class="tag">分拣</span><span class="tag">requestNo …7F21</span></div>
+          <div class="big">001000402361</div>
+          <div class="row"><span>订单 ORD-2026-0001</span><span>柜体 主卧-侧板</span><span>板件 侧板右</span></div>
+          <div class="row"><span>nodeStatus：分拣完成，已推进至「封边-待开始」</span></div>
+        </div>
+      </div>
+
+      <div class="sec" style="border-bottom:0;padding-bottom:6px">
+        <div class="sh">本次批次流水（最近 6 条 / 共 38 条）</div>
+      </div>
+      <table>
+        <colgroup><col style="width:86px"><col style="width:126px"><col style="width:70px"><col style="width:96px"><col style="width:174px"></colgroup>
+        <thead><tr><th class="c">时间</th><th>板件码</th><th class="c">节点</th><th class="c">结果</th><th>处理</th></tr></thead>
+        <tbody>
+          <tr><td class="c">13:46:58</td><td>001000402361</td><td class="c">分拣</td><td class="c">成功</td><td>进度 38/50，已推进封边</td></tr>
+          <tr><td class="c">13:46:41</td><td>001000402360</td><td class="c">分拣</td><td class="c">成功</td><td>进度 37/50</td></tr>
+          <tr><td class="c">13:46:22</td><td>001000402350</td><td class="c">分拣</td><td class="c">重复</td><td>PROD-409-001 已幂等去重，不计数</td></tr>
+          <tr><td class="c">13:46:05</td><td>001000402339</td><td class="c">分拣</td><td class="c">成功</td><td>进度 36/50</td></tr>
+          <tr><td class="c">13:45:47</td><td>001000402120</td><td class="c">分拣</td><td class="c">错件</td><td>PICK-409-001 不属于当前批次，转异常件</td></tr>
+          <tr><td class="c">13:45:30</td><td>001000402338</td><td class="c">分拣</td><td class="c">成功</td><td>进度 35/50</td></tr>
+        </tbody>
+      </table>
+
+      <div class="resbox" style="margin:10px 12px;border:1px solid #333">
+        <span class="t">处理建议</span>
+        <span class="d">「重复」结果说明该板件已在本节点报过工，界面不推进进度，请直接扫下一件；「错件」结果说明板件不属于当前批次，请放入异常区并交车间主管处置。</span>
+      </div>
+    </div>
+
+    <!-- 右：批次统计 + 补传 -->
+    <div class="panel p3">
+      <div class="h">本批次统计<span class="n">SR-20261121-03</span></div>
+
+      <div class="kpis">
+        <div class="kpi"><span class="k">已报工</span><span class="v">38 件</span></div>
+        <div class="kpi"><span class="k">待报工</span><span class="v">12 件</span></div>
+        <div class="kpi"><span class="k">重复扫描</span><span class="v">3 次</span></div>
+        <div class="kpi"><span class="k">异常件</span><span class="v">1 件</span></div>
+      </div>
+
+      <div class="sec">
+        <div class="sh">离线缓存与补传</div>
+        <div class="kv"><span class="k">缓存条数</span><span class="v">5 条（上限 200 条）</span></div>
+        <div class="kv"><span class="k">补传顺序</span><span class="v">按 scanTime 升序</span></div>
+        <div class="kv"><span class="k">去重依据</span><span class="v">板件码 + 工序 + 工单</span></div>
+        <div class="kv"><span class="k">补传批次</span><span class="v">每批 ≤ 200 条，失败重试 ≤ 5 次</span></div>
+      </div>
+
+      <div class="sec">
+        <div class="sh">状态说明（四态）</div>
+        <div class="kv"><span class="k">正常</span><span class="v">扫码即刻返回结果与进度</span></div>
+        <div class="kv"><span class="k">加载中</span><span class="v">报工提交中，按钮置灰</span></div>
+        <div class="kv"><span class="k">空数据</span><span class="v">本批次无待报板件（提示切工单）</span></div>
+        <div class="kv"><span class="k">失败重试</span><span class="v">断网入缓存，恢复后自动补传</span></div>
+      </div>
+
+      <div class="pfoot">
+        <span class="btn lg">立即补传（5 条）</span>
+        <span class="btn">完成本工单报工</span>
+        <span class="btn dis">撤销上一件（需主管授权）</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <span>线框说明：纯结构稿，灰阶 #fff / #f2f2f2 / #ccc / #333，无配色、无图标、无阴影；画布 1440×900（平板横屏；PDA 竖屏为单列重排，字段与顺序不变）。</span>
+    <span class="r">
+      <span>本界面状态覆盖：正常（成功报工）· 加载中（提交中）· 空数据（本批次无待报）· 失败重试（断网缓存 + 幂等补传）</span>
+      <span>UI-PROD-01 / v1</span>
+    </span>
+  </div>
+
+</div>
+</body>
+</html>

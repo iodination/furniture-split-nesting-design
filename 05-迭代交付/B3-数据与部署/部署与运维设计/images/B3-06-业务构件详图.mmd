@@ -1,0 +1,31 @@
+%% 图 B3-06 业务构件详图（CMP-01 / CMP-02 / CMP-03 三个核心构件展开，共 13 个模块）
+%% 外层 subgraph = «component» 构件（CMP）；构件内矩形 = 承载模块（MOD），第二行为该模块暴露的接口
+%% 三构件之间的接口依赖见图 B3-04 与正文表 B3-06；本图只做构件内展开，以保持横向可读
+flowchart TB
+
+  subgraph CMP01["CMP-01 订单拆单构件｜PKG-02＋06＋07｜NODE-02"]
+    direction LR
+    M01["MOD-ORD-01 订单接入与交期<br/>IF-REST-001/002/003"]
+    M02["MOD-ORD-02 设计文件解析<br/>IF-REST-004/005"]
+    M03["MOD-ORD-03 拆单与 BOM<br/>IF-REST-006/007/008 · IF-SVC-001/002"]
+    M04["MOD-ORD-04 变更影响分析<br/>IF-REST-009/010/011"]
+  end
+
+  subgraph CMP02["CMP-02 板材开料构件｜PKG-03＋08＋09＋10｜NODE-02"]
+    direction LR
+    M05["MOD-CUT-01 板材库存与余料<br/>IF-REST-012/013/014/021 · IF-SVC-003/004"]
+    M06["MOD-CUT-02 揉单与排版编排<br/>IF-REST-015/016/017"]
+    M07["MOD-CUT-03 开料任务与标签<br/>IF-REST-018/019/020"]
+    M08["MOD-CUT-04 扫码分拣<br/>IF-REST-022"]
+    M09["MOD-REP-01 补件<br/>IF-REST-023/024"]
+  end
+
+  subgraph CMP03["CMP-03 五金与生产协同构件｜PKG-04＋05＋11｜NODE-02"]
+    direction LR
+    M10["MOD-HW-01 五金 BOM 与齐套<br/>IF-REST-025/026"]
+    M11["MOD-HW-02 领料与缺料<br/>IF-REST-027/028/029"]
+    M12["MOD-PROD-01 扫码报工<br/>IF-REST-030"]
+    M13["MOD-RPT-01 进度看板与报表<br/>IF-REST-031/032"]
+  end
+
+  NOTE["三构件之间的接口依赖：CMP-01→CMP-02（IF-SVC-004）｜CMP-02→CMP-01（IF-SVC-001/002）｜CMP-02→CMP-03（IF-REST-025）｜CMP-03→CMP-01（IF-SVC-002）；详见 图 B3-04 与 表 B3-06"]

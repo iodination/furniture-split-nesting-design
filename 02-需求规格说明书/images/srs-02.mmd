@@ -1,0 +1,17 @@
+flowchart LR
+    Sales([销售]) --> A[UC-ORD-001 订单接入]
+    Sales --> B[UC-ORD-003 交期维护]
+    Designer([拆单员]) --> C[UC-ORD-002 拆单与 BOM 生成]
+    Designer --> D[UC-ORD-004 变更处理]
+    Cutter([开料工]) --> E[UC-CUT-001 库存查询与预占]
+    Cutter --> F[UC-CUT-002 揉单与排版]
+    Cutter --> G[UC-CUT-003 开料任务执行]
+    Cutter --> O[UC-PROD-001 扫码报工]
+    Sorter([分拣工]) --> H[UC-PICK-001 扫码分拣]
+    Sorter --> O
+    Warehouse([仓管]) --> I[UC-CUT-004 余料回库]
+    Warehouse --> J[UC-HW-001 五金齐套与领料]
+    Purchaser([采购]) --> K[UC-HW-002 缺料处理]
+    Supervisor([车间主管]) --> L[UC-HW-003 生产进度看板]
+    Supervisor --> M[UC-REP-001 补件审核]
+    Manager([厂长]) --> N[UC-RPT-001 报表与 KPI 查看]

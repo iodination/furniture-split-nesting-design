@@ -1,0 +1,125 @@
+classDiagram
+    direction LR
+    namespace 实体类 {
+        class Customer {
+            +Long customerId
+            +String customerName
+            +String phone
+        }
+        class Order {
+            +Long orderId
+            +String orderNo
+            +Date deliveryDate
+            +String status
+            +int version
+            +updateDeliveryDate(date) boolean
+            +changeStatus(status) void
+        }
+        class OrderLine {
+            +Long orderLineId
+            +String productName
+            +int quantity
+            +String status
+        }
+        class Cabinet {
+            +Long cabinetId
+            +String cabinetCode
+            +String colorBatch
+            +String status
+        }
+        class Part {
+            +Long partId
+            +String partCode
+            +String material
+            +String color
+            +Decimal thickness
+            +Decimal length
+            +Decimal width
+            +String status
+            +generatePartCode() String
+        }
+        class Hardware {
+            +Long hardwareId
+            +String hardwareCode
+            +String name
+            +String specification
+            +String unit
+        }
+        class BOM {
+            +Long bomId
+            +int version
+            +String status
+            +publish() void
+            +newVersion() BOM
+        }
+        class BOMDetail {
+            +Long bomDetailId
+            +String itemType
+            +Decimal quantity
+            +String unit
+        }
+        class DesignFile {
+            +Long fileId
+            +String fileName
+            +String fileType
+            +int version
+            +String parseStatus
+        }
+        class ChangeRequest {
+            +Long changeId
+            +String changeType
+            +String changeContent
+            +String status
+            +approve() void
+            +reject() void
+        }
+    }
+    namespace 业务类 {
+        class OrderService {
+            +importOrder(dto) Order
+            +updateDeliveryDate(orderId, date) boolean
+            +splitOrder(orderId, fileId) BOM
+            +applyChange(changeId) void
+        }
+        class DesignFileAdapter {
+            <<interface>>
+            +parse(file) DesignModel
+        }
+        class ThreeVAdapter
+        class KujialeAdapter
+        class StandardXmlAdapter
+        class ExcelAdapter
+        class SplittingRuleEngine {
+            +validateParts(model) List
+            +validateHardware(model) List
+            +buildBOMData(model) BOMData
+        }
+        class BOMService {
+            +createBOM(orderId, data) BOM
+            +versionBOM(bomId) BOM
+            +publishBOM(bomId) void
+        }
+        class ChangeImpactAnalyzer {
+            +analyze(changeId) ImpactResult
+            +releaseOrScrap(changeId) void
+        }
+    }
+    Customer "1" --> "0..*" Order : 下单
+    Order "1" *-- "1..*" OrderLine : 包含
+    OrderLine "1" *-- "0..*" Cabinet : 拆分为
+    Cabinet "1" *-- "0..*" Part : 包含板件
+    Order "1" --> "0..*" BOM : 拥有版本
+    BOM "1" *-- "1..*" BOMDetail : 包含明细
+    Part "1" --> "0..*" BOMDetail : 板件引用
+    Hardware "1" --> "0..*" BOMDetail : 五金引用
+    Order "1" --> "0..*" DesignFile : 关联文件
+    Order "1" --> "0..*" ChangeRequest : 发起变更
+    OrderService ..> DesignFileAdapter : 调用解析
+    OrderService ..> SplittingRuleEngine : 规则校验
+    OrderService ..> BOMService : 生成/发布BOM
+    OrderService ..> ChangeImpactAnalyzer : 变更影响分析
+    DesignFileAdapter <|.. ThreeVAdapter
+    DesignFileAdapter <|.. KujialeAdapter
+    DesignFileAdapter <|.. StandardXmlAdapter
+    DesignFileAdapter <|.. ExcelAdapter
+    BOMService ..> BOM : 管理

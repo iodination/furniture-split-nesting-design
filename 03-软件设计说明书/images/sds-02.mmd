@@ -1,0 +1,32 @@
+flowchart LR
+    subgraph 办公网
+        U1[Web 浏览器]
+    end
+
+    subgraph 应用服务器
+        N[API 网关/Nginx]
+        APP[业务应用]
+        ENGINE[排版引擎]
+    end
+
+    subgraph 数据服务器
+        DB[(MySQL)]
+        REDIS[(Redis)]
+        FS[文件存储]
+    end
+
+    subgraph 车间边缘
+        PDA[PDA/工控机]
+        PRINTER[标签打印机]
+        CNC[电子开料锯]
+    end
+
+    U1 --> N
+    PDA --> N
+    N --> APP
+    APP --> DB
+    APP --> REDIS
+    APP --> FS
+    APP --> ENGINE
+    APP --> PRINTER
+    APP --> CNC

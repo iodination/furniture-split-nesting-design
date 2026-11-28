@@ -1,0 +1,36 @@
+sequenceDiagram
+    actor U as 拆单员
+    participant N as NestingTaskService
+    participant G as OrderGroupingService
+    participant E as NestingEngineClient
+    participant S as BoardStockService
+    participant DB as MySQL
+    participant Q as 任务队列
+
+    U->>N: 提交排版任务
+    N->>Q: 入队
+    Q-->>N: 调度执行
+    N->>G: 揉单分组
+    G-->>N: 分组结果
+    N->>E: optimize(分组, 约束)
+    E-->>N: 排版方案
+    N->>S: softPreempt(板材快照)
+    S->>DB: 写入软预占记录
+    alt 软预占成功
+        S-->>N: 软预占成功
+    else 软预占失败
+        S-->>N: 可用量不足
+        N-->>U: 提示重新排版或排队
+    end
+    N-->>U: 展示方案与利用率
+    U->>N: 确认开料任务
+    N->>S: confirmPreempt(任务)
+    S->>DB: 软预占转硬预占
+    alt 硬预占成功
+        S-->>N: 硬预占成功
+        N->>DB: 生成开料任务和标签
+        N-->>U: 任务已创建
+    else 硬预占失败
+        S-->>N: 可用量不足
+        N-->>U: 提示重新排版或排队
+    end

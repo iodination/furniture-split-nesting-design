@@ -1,0 +1,18 @@
+sequenceDiagram
+    actor U as 拆单员
+    participant R as ReplenishmentService
+    participant N as NestingTaskService
+    participant DB as MySQL
+
+    U->>R: 发起补件申请(原板件, 原批次)
+    R->>DB: 查询原排版方案状态
+    R->>N: 检查方案是否未下发、未锁定
+    alt 可追加
+        N->>DB: 追加排版明细并生成新版本
+        N-->>R: 方案新版本
+        R->>DB: 作废旧标签并记录补件关联
+        R-->>U: 追加成功
+    else 不可追加
+        R->>DB: 创建补件开料任务
+        R-->>U: 返回补件任务
+    end

@@ -1,0 +1,20 @@
+erDiagram
+    CUSTOMER ||--o{ SALES_ORDER : places
+    SALES_ORDER ||--|{ ORDER_LINE : contains
+    ORDER_LINE ||--o{ CABINET : contains
+    CABINET ||--o{ PART : contains
+    SALES_ORDER ||--o{ BOM : owns
+    BOM ||--|{ BOM_DETAIL : contains
+    PART ||--o{ BOM_DETAIL : references
+    HARDWARE ||--o{ BOM_DETAIL : references
+    BOARD_BATCH ||--o{ BOARD : groups
+    BOARD ||--o{ REMNANT : produces
+    NESTING_PLAN ||--|{ NESTING_DETAIL : contains
+    NESTING_PLAN ||--o{ CUTTING_TASK : executes
+    CUTTING_TASK ||--o{ WORK_ORDER : generates
+    WORK_ORDER ||--o{ PROCESS_RECORD : has
+    WORK_ORDER ||--o{ REPORT_RECORD : has
+    BOARD ||--o{ STOCK : stored_as
+    CUTTING_TASK ||--o{ STOCK_PREEMPTION : preempts
+    WORK_ORDER ||--o{ PICKING_ORDER : needs
+    HARDWARE ||--o{ PICKING_ORDER : contains

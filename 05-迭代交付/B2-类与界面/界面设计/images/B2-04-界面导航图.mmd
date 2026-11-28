@@ -1,0 +1,75 @@
+%% 图 B2-04 界面导航图（对应 UC-ORD-001～UC-RPT-001 全部 15 个用例）
+%% 图形约定：subgraph = 端 / 界面组；实线箭头 = 界面跳转；虚线箭头 = 只读聚合取数（不改变业务状态）
+%% 画布为 flowchart（非标准 UML），图例见《界面设计.md》2.1 节图说明
+flowchart TB
+
+  E1["入口 E1 · 办公 Web 登录<br/>IF-REST-033 签发令牌<br/>按角色着陆默认首页"]
+  E2["入口 E2 · 车间端扫码登录<br/>设备绑定 PDA-07 / CNC-01<br/>断网时使用本地缓存令牌"]
+
+  subgraph OFF["办公 Web 端（鼠标 + 键盘，1440×900，密集表格 + 批量操作）"]
+    direction TB
+    subgraph G_ORD["界面组 O1 订单拆单（域 ORD）"]
+      U1["UI-ORD-04 订单受理与交期维护<br/>UC-ORD-001 / UC-ORD-003"]
+      U2["UI-ORD-01 拆单工作台<br/>UC-ORD-002"]
+      U3["UI-ORD-02 BOM 与工艺卡片<br/>UC-ORD-002 / UC-ORD-004"]
+      U4["UI-ORD-03 变更处理<br/>UC-ORD-004"]
+    end
+    subgraph G_CUT["界面组 O2 板材开料（域 CUT / REP）"]
+      U5["UI-CUT-03 板材库存与预占<br/>UC-CUT-001 / UC-CUT-002"]
+      U6["UI-CUT-01 排版结果与利用率<br/>UC-CUT-002"]
+      U7["UI-REP-01 补件申请与追溯<br/>UC-REP-001"]
+    end
+    subgraph G_HW["界面组 O3 五金配料与生产协同（域 HW / PROD / RPT）"]
+      U8["UI-HW-01 五金齐套与领料防错<br/>UC-HW-001"]
+      U9["UI-HW-02 缺料预警与采购建议<br/>UC-HW-002"]
+      U10["UI-PROD-02 生产进度看板<br/>UC-HW-003"]
+      U11["UI-RPT-01 KPI 报表与看板<br/>UC-RPT-001"]
+    end
+  end
+
+  subgraph SHOP["车间端（触屏 + 扫码枪：PDA 竖屏单列，工控机触屏 1440×900）"]
+    direction TB
+    subgraph G_PDA["界面组 S1 PDA 手持（扫码为主，单工步）"]
+      V1["UI-PROD-01 扫码报工<br/>UC-PROD-001"]
+      V2["UI-PICK-01 扫码分拣<br/>UC-PICK-001"]
+      V3["UI-CUT-04 余料回库量尺<br/>UC-CUT-004"]
+    end
+    subgraph G_IPC["界面组 S2 工控机触屏（看板 + 执行）"]
+      V4["UI-CUT-02 开料任务看板<br/>UC-CUT-002 / UC-CUT-003"]
+    end
+  end
+
+  E1 --> U1
+  E1 --> U2
+  E1 --> U5
+  E1 --> U8
+  E1 --> U10
+  E2 --> V1
+  E2 --> V2
+  E2 --> V3
+  E2 --> V4
+
+  U1 --> U2
+  U2 --> U3
+  U3 --> U6
+  U3 --> U4
+  U4 --> U6
+  U5 --> U6
+  U6 --> U5
+  U6 -->|方案确认后生成开料任务| V4
+  V4 --> V1
+  V1 --> V2
+  V2 -->|缺件转补件| U7
+  V4 -->|完工后余料回库| V3
+  U7 --> U6
+  U8 --> U9
+  U9 --> U8
+
+  V1 -.-> U10
+  V4 -.-> U10
+  U10 -.-> U11
+
+  classDef entry fill:#f2f2f2,stroke:#333,stroke-width:1px,color:#333
+  classDef ui fill:#ffffff,stroke:#333,stroke-width:1px,color:#333
+  class E1,E2 entry
+  class U1,U2,U3,U4,U5,U6,U7,U8,U9,U10,U11,V1,V2,V3,V4 ui

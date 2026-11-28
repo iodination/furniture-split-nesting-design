@@ -1,0 +1,50 @@
+classDiagram
+    class AuthService {
+        +login(userName, password)
+        +logout(token)
+        +getCurrentUser(token)
+    }
+    class PermissionService {
+        +checkPermission(userId, permissionCode)
+        +getDataScope(userId)
+    }
+    class AuditLogService {
+        +writeLog(log)
+        +queryLog(query)
+    }
+    class TenantContext {
+        +getTenantId()
+        +setTenantId(tenantId)
+    }
+    class DataPermissionService {
+        +filterByDataScope(userId, query)
+    }
+    class ReportKpiService {
+        +calculateKpi(statDate, statType)
+        +refreshKpi(statDate)
+    }
+    class ReportQueryService {
+        +queryReport(query)
+        +exportReport(query)
+    }
+    class DashboardService {
+        +getDashboard(userId)
+    }
+    class FileService {
+        +uploadFile(file)
+        +getFileMetadata(fileId)
+        +downloadFile(fileId)
+    }
+    class DataMigrationService {
+        +validateImport(job)
+        +importData(job)
+        +rollbackImport(jobId)
+    }
+    AuthService --> PermissionService
+    AuthService --> TenantContext
+    PermissionService --> DataPermissionService
+    AuthService --> AuditLogService
+    ReportQueryService --> ReportKpiService
+    DashboardService --> ReportKpiService
+    DataMigrationService --> FileService
+    DataMigrationService --> AuditLogService

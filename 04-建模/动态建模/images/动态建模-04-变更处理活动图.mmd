@@ -1,0 +1,40 @@
+flowchart LR
+    subgraph L1["拆单员 / 车间主管"]
+        A1([开始])
+        A2["发起变更，选择变更类型"]
+        A9([结束])
+    end
+    subgraph L2["OrderService"]
+        B1["applyChange(changeId)"]
+        B2["发送变更通知"]
+    end
+    subgraph L3["ChangeImpactAnalyzer"]
+        C1["analyze(changeId) ImpactResult"]
+        C2{"是否已开料?"}
+        C3{"五金是否已领?"}
+    end
+    subgraph L4["BoardStockService"]
+        D1["release(taskId) 释放库存预占"]
+    end
+    subgraph L5["CuttingTaskService"]
+        E1["handleException(taskId) 作废开料任务"]
+    end
+    subgraph L6["RemnantService"]
+        F1["registerRemnant(remnant) 转余料"]
+    end
+    subgraph L7["PickingService"]
+        G1["生成退库或补料"]
+        G2["更新领料需求"]
+    end
+    subgraph L8["BOMService"]
+        H1["versionBOM(bomId) 生成新版本"]
+    end
+    A1 --> A2 --> B1 --> C1
+    C1 --> C2
+    C1 --> C3
+    C2 -->|未开料| D1 --> H1
+    C2 -->|已开料可复用| F1 --> H1
+    C2 -->|已开料不可复用| E1 --> H1
+    C3 -->|已领五金| G1 --> H1
+    C3 -->|未领五金| G2 --> H1
+    H1 --> B2 --> A9

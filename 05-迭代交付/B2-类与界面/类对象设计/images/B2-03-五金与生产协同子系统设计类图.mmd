@@ -1,0 +1,63 @@
+%% 图 B2-03 五金配料设计类图（对应 UC-HW-001～UC-HW-002）
+%% 7 个类：4 个领域服务 + 1 个策略 + 2 个实体；生产协同部分见图 B2-11。
+%% 泛型容器在图中简写为 List/Map，元素类型以《类对象设计》表 B2-03 为准。
+classDiagram
+    direction TB
+
+    namespace PKG11五金领域层 {
+        class HardwareBOMService {
+            <<service>>
+            +buildHardwareBOM(orderNo) Map
+            +queryHardware(orderNo, version) Map
+        }
+        class KittingService {
+            <<service>>
+            +checkKitting(orderNos, strictMode) String
+            +createPickingOrder(orderNo) PickingOrder
+        }
+        class KittingPolicy {
+            <<service>>
+            -blockOnShortage : boolean
+            +shouldBlock(result, shortageQty) boolean
+            +classify(demandQty, availableQty) String
+        }
+        class PickingService {
+            <<service>>
+            +scanMaterial(hardwareCode, workOrderNo, qty) boolean
+            +confirmPicking(pickingId) void
+            +returnOrReplace(pickingId, reason) void
+        }
+        class ShortageWarningService {
+            <<service>>
+            -forecastHorizonDays : int
+            +checkShortage(orderNos, horizonDays) List
+            +sendPurchaseSuggestion(warningId) String
+        }
+        class PickingOrder {
+            <<entity>>
+            -pickingId : Long
+            -pickingNo : String
+            -workOrderNo : String
+            -status : PickingStatus
+            +confirmPicking() void
+        }
+        class ShortageWarning {
+            <<entity>>
+            -warningId : Long
+            -hardwareCode : String
+            -shortageQty : BigDecimal
+            -severity : String
+            -pushStatus : String
+        }
+    }
+
+    KittingService ..> HardwareBOMService : 获取五金需求
+    KittingService ..> KittingPolicy : 齐套与阻断判定
+    KittingService ..> PickingOrder : 生成领料单
+    KittingService ..> PickingService : 分配领料任务
+    KittingService ..> ShortageWarningService : 不齐套触发预警
+    PickingService ..> PickingOrder : 管理领料单
+    ShortageWarningService ..> ShortageWarning : 管理缺料预警
+
+    note for ShortageWarningService "缺料预测经 NestingEngineClient.forecastShortage（IF-ALG-003）调用，该类在 PKG-12、见图 B2-02；跨包依赖的矩阵口径见开放问题 Q1。"
+    note for KittingService "PARTIAL/NONE 时触发缺料预警；是否阻断开料由 KittingPolicy 与工厂配置决定。未上图类：Hardware、KittingRecord、PickingDetail（见附表 A-1）。"

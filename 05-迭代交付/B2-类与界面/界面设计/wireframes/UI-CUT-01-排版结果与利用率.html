@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>UI-CUT-01 排版结果与利用率（线框）</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#fff;color:#333;font-family:"Microsoft YaHei","SimSun",sans-serif;font-size:13px}
+.canvas{width:1440px;height:900px;overflow:hidden;display:flex;flex-direction:column;border:1px solid #ccc}
+.topbar{height:48px;background:#f2f2f2;border-bottom:1px solid #ccc;display:flex;align-items:center;padding:0 16px;flex:0 0 48px}
+.topbar .logo{font-size:14px;font-weight:bold;letter-spacing:1px}
+.topbar .title{margin-left:14px;font-size:13px}
+.topbar .end{border:1px solid #333;background:#fff;padding:1px 6px;font-size:12px;margin-left:10px}
+.topbar .right{margin-left:auto;display:flex;gap:14px;font-size:12px}
+.crumb{height:40px;border-bottom:1px solid #ccc;display:flex;align-items:center;padding:0 16px;gap:6px;font-size:12px;flex:0 0 40px}
+.tag{border:1px solid #333;background:#f2f2f2;padding:1px 6px;font-size:12px;line-height:16px;display:inline-block;white-space:nowrap}
+.tag.solid{background:#333;color:#fff}
+.btn{border:1px solid #333;background:#fff;padding:3px 10px;font-size:12px;display:inline-block;white-space:nowrap}
+.btn.primary{background:#333;color:#fff}
+.btn.lg{padding:7px 14px;font-size:13px}
+.btn.dis{background:#f2f2f2;border-style:dashed}
+.body{flex:1 1 auto;display:flex;overflow:hidden}
+.left{width:288px;flex:0 0 288px;border-right:1px solid #ccc;display:flex;flex-direction:column}
+.pane-head{height:38px;background:#f2f2f2;border-bottom:1px solid #ccc;display:flex;align-items:center;padding:0 12px;font-weight:bold;font-size:13px}
+.pane-head .cnt{margin-left:auto;font-weight:normal;font-size:12px}
+table{border-collapse:collapse;width:100%;table-layout:fixed}
+th,td{border-bottom:1px solid #ccc;border-right:1px solid #ccc;padding:0 6px;font-size:12px;height:34px;text-align:left;overflow:hidden;white-space:nowrap}
+th{background:#f2f2f2;font-weight:bold;height:30px;border-bottom:1px solid #333}
+td.c,th.c{text-align:center}
+tr.sel td{background:#f2f2f2;font-weight:bold}
+.side-foot{margin-top:auto;border-top:1px solid #ccc;padding:8px 12px;font-size:11px;display:flex;flex-direction:column;gap:6px}
+.mid{flex:1 1 auto;display:flex;flex-direction:column;padding:12px;gap:8px;overflow:hidden;border-right:1px solid #ccc}
+.params{height:56px;flex:0 0 56px;border:1px solid #ccc;background:#f2f2f2;display:flex;align-items:center;padding:6px 10px;gap:10px;flex-wrap:wrap}
+.params .f{display:flex;align-items:center;gap:4px;font-size:12px}
+.input{border:1px solid #ccc;background:#fff;padding:2px 6px;font-size:12px;min-width:60px;display:inline-block}
+.params .sp{margin-left:auto;display:flex;gap:6px}
+.boardhead{height:32px;flex:0 0 32px;display:flex;align-items:center;gap:8px;border-bottom:1px solid #ccc;font-size:12px}
+.boardhead .sp{margin-left:auto;display:flex;gap:6px}
+.boards{flex:1 1 auto;display:flex;flex-wrap:wrap;gap:12px;align-content:flex-start;overflow:hidden;padding-top:4px}
+.board{width:380px}
+.board .cap{font-size:11px;display:flex;justify-content:space-between;margin-bottom:3px}
+.sheet{position:relative;width:380px;height:190px;border:1px solid #333;background:#fff}
+.piece{position:absolute;border:1px solid #333;background:#f2f2f2;font-size:10px;line-height:1.15;padding:2px;overflow:hidden}
+.piece.rem{border:1px dashed #333;background:#fff;font-weight:bold}
+.tip{height:32px;flex:0 0 32px;border:1px solid #333;background:#f2f2f2;display:flex;align-items:center;padding:0 12px;font-size:12px;gap:10px}
+.right{width:340px;flex:0 0 340px;display:flex;flex-direction:column;overflow:hidden}
+.kpis{padding:10px 12px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kpi{border:1px solid #ccc;padding:6px 8px;display:flex;flex-direction:column;gap:2px}
+.kpi .k{font-size:11px}
+.kpi .v{font-size:16px;font-weight:bold}
+.kpi .n{font-size:10px}
+.sec{padding:8px 12px;border-top:1px solid #ccc;display:flex;flex-direction:column;gap:6px}
+.sec .h{font-size:12px;font-weight:bold;border-bottom:1px solid #333;padding-bottom:3px}
+.kv{display:flex;font-size:12px;gap:8px;padding:2px 0;border-bottom:1px dotted #ccc}
+.kv .k{width:96px;flex:0 0 96px}
+.kv .v{font-weight:bold}
+.acts{margin-top:auto;border-top:1px solid #ccc;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.acts .row{display:flex;gap:6px}
+.footer{height:32px;flex:0 0 32px;border-top:1px solid #ccc;background:#f2f2f2;display:flex;align-items:center;padding:0 16px;gap:20px;font-size:11px}
+.footer .r{margin-left:auto;display:flex;gap:14px}
+</style>
+</head>
+<body>
+<div class="canvas">
+
+  <div class="topbar">
+    <span class="logo">定制家具拆单与板材优化协同系统</span>
+    <span class="title">UI-CUT-01 排版结果与利用率</span>
+    <span class="end">办公 Web 端 · 1440×900</span>
+    <span class="right"><span>租户 T-001</span><span>角色：拆单员 / 开料工</span><span>王五</span><span>2026-11-21 11:06</span></span>
+  </div>
+
+  <div class="crumb">
+    <span>首页</span><span>/</span><span>板材开料</span><span>/</span><span>揉单与排版</span><span>/</span><span>排版结果与利用率</span>
+    <span class="tag solid" style="margin-left:auto">方案 NP-20261121-004 · 方案状态：待确认</span>
+  </div>
+
+  <div class="body">
+    <!-- 左：揉单分组 -->
+    <div class="left">
+      <div class="pane-head">揉单分组<span class="cnt">4 组 / 12 单</span></div>
+      <table>
+        <colgroup><col style="width:40px"><col style="width:100px"><col style="width:52px"><col style="width:44px"><col style="width:52px"></colgroup>
+        <thead><tr><th class="c">组</th><th>材质 / 花色 / 厚</th><th class="c">板件</th><th class="c">订单</th><th class="c">利用率</th></tr></thead>
+        <tbody>
+          <tr class="sel"><td class="c">G1</td><td>颗粒板 / 白橡 / 18</td><td class="c">286</td><td class="c">5</td><td class="c">87.62%</td></tr>
+          <tr><td>G2</td><td>颗粒板 / 灰橡 / 18</td><td class="c">142</td><td class="c">3</td><td class="c">84.10%</td></tr>
+          <tr><td>G3</td><td>多层实木 / 白橡 / 18</td><td class="c">96</td><td class="c">2</td><td class="c">79.35%</td></tr>
+          <tr><td>G4</td><td>密度板 / 白橡 / 9</td><td class="c">38</td><td class="c">2</td><td class="c">71.02%</td></tr>
+        </tbody>
+      </table>
+      <div class="side-foot">
+        <span>分组约束：同材质 · 同花色 · 同厚度 · 同批次（默认严格）</span>
+        <span class="tag">G4 批次不足：仅 2 单</span>
+        <span class="tag">跨批次需主管授权（色差风险）</span>
+        <span class="btn">调整分组</span>
+      </div>
+    </div>
+
+    <!-- 中：排版参数 + 大板画布 -->
+    <div class="mid">
+      <div class="params">
+        <span class="f">批次号 <span class="input">B2026112101</span></span>
+        <span class="f">大板规格 <span class="input">2440×1220×18</span></span>
+        <span class="f">模式 <span class="tag solid">FINE</span><span class="tag">FAST</span></span>
+        <span class="f">锯缝 <span class="input">3 mm</span></span>
+        <span class="f">修边 <span class="input">5 mm</span></span>
+        <span class="f">最小可复用余料 <span class="input">200×200</span></span>
+        <span class="f">时间限 <span class="input">300 s</span></span>
+        <span class="sp"><span class="btn">重新排版</span></span>
+      </div>
+
+      <div class="boardhead">
+        <span>大板 1 / 12</span>
+        <span class="tag">刀路已生成</span>
+        <span class="tag">一刀切校验通过</span>
+        <span class="sp">
+          <span class="tag">1</span><span class="tag">2</span><span class="tag">3</span><span class="tag">…</span><span class="tag">12</span>
+        </span>
+      </div>
+
+      <div class="boards">
+        <!-- 大板 1 -->
+        <div class="board">
+          <div class="cap"><span>大板 1 · 批次 B2026112101 · 利用率 91.20%</span><span>余料 1 块</span></div>
+          <div class="sheet">
+            <div class="piece" style="left:0;top:0;width:140px;height:95px">000011<br>900×610</div>
+            <div class="piece" style="left:140px;top:0;width:125px;height:95px">000012<br>800×610</div>
+            <div class="piece" style="left:265px;top:0;width:115px;height:95px">000023<br>740×610</div>
+            <div class="piece" style="left:0;top:95px;width:190px;height:95px">000024<br>1220×610</div>
+            <div class="piece" style="left:190px;top:95px;width:190px;height:95px">000035<br>1220×610</div>
+          </div>
+        </div>
+        <!-- 大板 2 -->
+        <div class="board">
+          <div class="cap"><span>大板 2 · 批次 B2026112101 · 利用率 88.45%</span><span>余料 1 块</span></div>
+          <div class="sheet">
+            <div class="piece" style="left:0;top:0;width:187px;height:95px">000036<br>1200×610</div>
+            <div class="piece" style="left:187px;top:0;width:88px;height:95px">000047<br>565×610</div>
+            <div class="piece" style="left:275px;top:0;width:105px;height:95px">000058<br>675×610</div>
+            <div class="piece" style="left:0;top:95px;width:311px;height:95px">000069<br>2000×610</div>
+            <div class="piece rem" style="left:311px;top:95px;width:69px;height:95px">余料<br>440×610</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tip">
+        <span class="tag solid">降级解</span>
+        <span>求解超时（300s）已返回可行降级解，sourceTag = FEASIBLE_FALLBACK，利用率可能低于最优；如需最优解请改用 FAST 模式重排或延长时限。</span>
+        <span style="margin-left:auto">求解 298.4s · 节点 ALG-02</span>
+      </div>
+    </div>
+
+    <!-- 右：指标 + 预占 + 操作 -->
+    <div class="right">
+      <div class="pane-head">方案指标<span class="cnt">NP-20261121-004</span></div>
+      <div class="kpis">
+        <div class="kpi"><span class="k">板材利用率（揉单）</span><span class="v">87.62%</span><span class="n">口径：修边计消耗、不计成品</span></div>
+        <div class="kpi"><span class="k">大板用量</span><span class="v">12 张</span><span class="n">颗粒板 / 白橡 / 18mm</span></div>
+        <div class="kpi"><span class="k">余料块数</span><span class="v">5 块</span><span class="n">可复用 4 块 / 待判 1 块</span></div>
+        <div class="kpi"><span class="k">未排板件</span><span class="v">0 件</span><span class="n">286 件全部落位</span></div>
+        <div class="kpi"><span class="k">方案来源</span><span class="v">FEASIBLE</span><span class="n">降级可行解（非最优）</span></div>
+        <div class="kpi"><span class="k">方案版本</span><span class="v">v1</span><span class="n">确认后不可修改</span></div>
+      </div>
+
+      <div class="sec">
+        <div class="h">库存预占状态</div>
+        <div class="kv"><span class="k">软预占</span><span class="v">12 张 · 有效</span></div>
+        <div class="kv"><span class="k">到期时间</span><span class="v">2026-11-21 11:24（剩 18 分）</span></div>
+        <div class="kv"><span class="k">硬预占</span><span class="v">未执行（确认方案时触发）</span></div>
+        <div class="kv"><span class="k">可用量校验</span><span class="v">通过 · 可用 26 张 / 预占 12 张</span></div>
+      </div>
+
+      <div class="sec">
+        <div class="h">前置检查</div>
+        <div class="kv"><span class="k">五金齐套</span><span class="v">齐套（IF-REST-025）</span></div>
+        <div class="kv"><span class="k">跨批次</span><span class="v">未使用 · 无授权缺口</span></div>
+      </div>
+
+      <div class="acts">
+        <div class="row"><span class="btn lg primary" style="flex:1;text-align:center">确认方案并硬预占</span></div>
+        <div class="row"><span class="btn" style="flex:1;text-align:center">生成开料任务</span><span class="btn" style="flex:1;text-align:center">导出方案</span></div>
+        <div class="row"><span class="btn dis" style="flex:1;text-align:center">调整大板规格后重排</span><span class="btn dis" style="flex:1;text-align:center">释放软预占</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <span>线框说明：纯结构稿，灰阶 #fff / #f2f2f2 / #ccc / #333，无配色、无图标、无阴影；画布 1440×900。</span>
+    <span class="r">
+      <span>本界面状态覆盖：正常（方案待确认）· 加载中（求解中，显示已用/剩余时限）· 空数据（无待排版板件）· 失败重试（求解超时降级 / 引擎不可用入队重试）</span>
+      <span>UI-CUT-01 / v1</span>
+    </span>
+  </div>
+
+</div>
+</body>
+</html>

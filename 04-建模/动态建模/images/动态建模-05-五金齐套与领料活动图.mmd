@@ -1,0 +1,30 @@
+flowchart LR
+    subgraph K1["仓管 / 开料工"]
+        A1([开始])
+        A2["发起五金齐套与领料"]
+        A8["扫码领料"]
+        A9([结束])
+    end
+    subgraph K2["HardwareBOMService"]
+        B1["queryHardware(orderId) List"]
+    end
+    subgraph K3["KittingService"]
+        C1["checkKitting(orderId) KittingRecord"]
+        C2{"是否齐套?"}
+        C3["createPickingOrder(orderId) PickingOrder"]
+    end
+    subgraph K4["ShortageWarningService"]
+        D1["checkShortage(orderId) List"]
+        D2["sendPurchaseSuggestion(warningId)"]
+    end
+    subgraph K5["PickingService"]
+        E1["scanMaterial(code, qty) boolean"]
+        E2{"编码规格数量一致?"}
+        E3["confirmPicking(pickingId) 扣减库存"]
+    end
+    A1 --> A2 --> B1 --> C1 --> C2
+    C2 -->|不齐套| D1 --> D2
+    D2 -->|等待到货| C1
+    C2 -->|齐套| C3 --> A8 --> E1 --> E2
+    E2 -->|不一致，拒绝确认| A8
+    E2 -->|一致| E3 --> A9

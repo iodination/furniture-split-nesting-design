@@ -1,0 +1,23 @@
+sequenceDiagram
+    actor W as 仓管
+    actor P as 开料工
+    participant K as KittingService
+    participant H as HardwareBOMService
+    participant S as ShortageWarningService
+    participant Pick as PickingService
+    participant ERP as ERP
+    participant DB as MySQL
+
+    W->>K: 发起齐套校验(orderId)
+    K->>H: 查询五金 BOM
+    H-->>K: 五金需求
+    K->>DB: 查询库存
+    alt 库存齐套
+        K->>Pick: 生成领料单
+        P->>Pick: 扫码领料
+        Pick-->>P: 校验通过
+    else 库存不足
+        K->>S: 生成缺料预警
+        S->>ERP: 推送采购建议
+        S-->>W: 展示缺料看板
+    end

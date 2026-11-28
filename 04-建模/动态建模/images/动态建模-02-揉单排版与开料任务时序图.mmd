@@ -1,0 +1,29 @@
+sequenceDiagram
+    autonumber
+    actor P as 拆单员 / 开料工
+    participant OGS as ogs : OrderGroupingService
+    participant NTS as nts : NestingTaskService
+    participant NEC as nec : NestingEngineClient
+    participant BSS as bss : BoardStockService
+    participant SP as sp : StockPreemption
+    participant CTS as cts : CuttingTaskService
+    P->>OGS: groupByMaterial(parts) List
+    OGS-->>P: 返回揉单分组建议
+    P->>NTS: createTask(group) NestingPlan
+    NTS->>NEC: optimize(request) NestingResult
+    NEC-->>NTS: 返回方案、利用率与余料信息
+    NTS->>BSS: softPreempt(request) StockPreemption
+    BSS->>SP: softPreempt() boolean
+    BSS-->>NTS: 返回 StockPreemption
+    P->>NTS: confirmTask(taskId) CuttingTask
+    alt 预占成功
+        NTS->>BSS: confirmPreempt(taskId) boolean
+        BSS->>SP: hardPreempt() boolean
+        NTS->>CTS: createCuttingTask(plan) CuttingTask
+        CTS-->>NTS: 返回 CuttingTask
+        NTS-->>P: 生成开料任务与板件标签
+    else 可用量不足
+        NTS->>BSS: release(taskId) void
+        BSS->>SP: release() void
+        NTS-->>P: 提示可用量不足，排队或重新排版
+    end

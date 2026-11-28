@@ -1,0 +1,23 @@
+sequenceDiagram
+    autonumber
+    actor P as 拆单员
+    participant OS as os : OrderService
+    participant DA as da : DesignFileAdapter
+    participant SR as sr : SplittingRuleEngine
+    participant BS as bs : BOMService
+    P->>OS: splitOrder(orderId, fileId) BOM
+    OS->>DA: parse(file) DesignModel
+    DA-->>OS: 返回 DesignModel
+    OS->>SR: validateParts(model) List
+    alt 校验通过
+        SR-->>OS: 返回空错误列表
+        OS->>BS: createBOM(orderId, data) BOM
+        BS-->>OS: 返回 BOM
+        OS->>BS: publishBOM(bomId) void
+        Note over OS: 为每个板件生成唯一板件码 Part.generatePartCode()
+        OS-->>P: 拆单成功，订单状态置为已拆单
+    else 校验失败
+        SR-->>OS: 返回错误板件列表
+        OS-->>P: 标记错误板件与错误原因
+    end
+    Note over OS,BS: 结构化 BOM 是排版与五金配料的唯一数据源

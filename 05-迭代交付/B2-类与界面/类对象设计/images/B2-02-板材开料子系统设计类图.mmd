@@ -1,0 +1,148 @@
+%% 图 B2-02 板材开料子系统设计类图（对应 UC-CUT-001～UC-CUT-004、UC-PICK-001、UC-REP-001）
+%% 12 个类；PKG-12 只出现 NestingEngineClient 一个类，算法引擎内部结构不出现
+%% 泛型容器在图中简写为 List/Map，元素类型以《类对象设计》表 B2-03 为准
+classDiagram
+    direction TB
+
+    namespace PKG08板材库存领域层 {
+        class BoardStockService {
+            <<service>>
+            +queryAvailable(materialCode, colorCode, thicknessMm) List
+            +softPreempt(demandsBySpec, bizKey, expireInSec) StockPreemption
+            +confirmPreempt(nestingTaskId, approvalNo) boolean
+            +deduct(cuttingTaskId) void
+            +release(nestingTaskId, reason) void
+        }
+        class StockPreemption {
+            <<entity>>
+            -preemptionId : String
+            -bizKey : String
+            -quantity : BigDecimal
+            -status : PreemptionStatus
+            -expireAt : Instant
+            -cuttingTaskId : Long
+            +softPreempt() boolean
+            +hardPreempt() boolean
+            +release() void
+            +consume() void
+            +isExpired(now) boolean
+        }
+        class PreemptionPolicy {
+            <<service>>
+            -softTtlSeconds : int
+            -hardReleaseNeedsApproval : boolean
+            +canSoftPreempt(stock, qty) boolean
+            +canRelease(preemption, approvalNo) boolean
+            +isExpired(preemption, now) boolean
+        }
+        class Stock {
+            <<entity>>
+            -stockId : Long
+            -itemType : ItemType
+            -itemId : Long
+            -quantity : BigDecimal
+            -lockedQuantity : BigDecimal
+            +availableQuantity() BigDecimal
+            +lock(qty) boolean
+            +unlock(qty) boolean
+            +deduct(qty) boolean
+        }
+        class Board {
+            <<entity>>
+            -boardId : Long
+            -boardCode : String
+            -material : String
+            -color : String
+            -thicknessMm : BigDecimal
+            -lengthMm : BigDecimal
+            -widthMm : BigDecimal
+            -batchNo : String
+            -stockStatus : BoardStatus
+        }
+        class Remnant {
+            <<entity>>
+            -remnantId : Long
+            -remnantCode : String
+            -sourceBoardId : Long
+            -lengthMm : BigDecimal
+            -widthMm : BigDecimal
+            -reusable : boolean
+            -status : RemnantStatus
+        }
+        class RemnantService {
+            <<service>>
+            +registerRemnant(sourceTaskId, widthMm, heightMm, batchNo, location) Remnant
+            +matchRemnant(remnantIds, partCodes) Map
+        }
+    }
+
+    namespace PKG09揉单排版领域层 {
+        class OrderGroupingService {
+            <<service>>
+            -maxOrdersPerGroup : int
+            +groupByMaterial(partCodes) Map
+            +groupByBatch(partCodes) Map
+        }
+        class NestingTaskService {
+            <<service>>
+            -maxPartsPerTask : int
+            +createTask(groupKey, partCodes) NestingPlan
+            +confirmTask(nestingTaskId, preemptionId) NestingPlan
+            +queueTask(nestingTaskId) void
+            +appendRepPart(planId, partCode) NestingPlan
+        }
+        class NestingPlan {
+            <<entity>>
+            -planId : Long
+            -planNo : String
+            -version : int
+            -utilizationRate : BigDecimal
+            -status : PlanStatus
+            -sourceTag : String
+            +calculateUtilization() BigDecimal
+            +confirm() void
+            +invalidate() void
+        }
+    }
+
+    namespace PKG10开料执行领域层 {
+        class CuttingTaskService {
+            <<service>>
+            +createCuttingTask(planId, deviceCode) CuttingTask
+            +finishCutting(taskId, actualBoardQty) void
+            +handleException(taskId, reason) void
+        }
+    }
+
+    namespace PKG12算法契约层 {
+        class NestingEngineClient {
+            <<service>>
+            -fastModeTimeoutSec : int
+            -fineModeTimeoutSec : int
+            +optimize(request) NestingResultDTO
+            +matchRemnant(request) RemnantMatchResultDTO
+            +forecastShortage(request) ShortageForecastResultDTO
+            +suggestGrouping(request) GroupingResultDTO
+        }
+    }
+
+    BoardStockService ..> Stock : 查询可用量
+    BoardStockService ..> StockPreemption : 建立/确认/释放预占
+    StockPreemption ..> PreemptionPolicy : 守卫判定
+    Stock "1" --> "0..*" StockPreemption : 被预占
+    Board "1" --> "0..*" Stock : 入库余额
+    Remnant "1" --> "0..*" Stock : 入库余额
+    Board "1" --> "0..*" Remnant : 开料产生
+    RemnantService ..> Remnant : 登记与匹配
+    RemnantService ..> BoardStockService : 回库入账
+    OrderGroupingService ..> NestingEngineClient : 分组建议（IF-ALG-004）
+    NestingTaskService ..> OrderGroupingService : 揉单分组
+    NestingTaskService ..> NestingPlan : 创建/确认方案
+    NestingTaskService ..> NestingEngineClient : 调用排版（IF-ALG-001）
+    NestingTaskService ..> BoardStockService : 软/硬预占（经 IF-SVC-003）
+    CuttingTaskService ..> NestingPlan : 按 planId 读取方案生成任务
+    CuttingTaskService ..> BoardStockService : 完成时实扣/释放（经 IF-SVC-004）
+
+    note for NestingEngineClient "全系统唯一算法入口（IF-ALG-001～004，NFR-12）：类图中不存在第二个直连算法的类，换引擎只改本类。"
+    note for StockPreemption "taskId 在硬预占成功后回填；软预占有效期 ≤30 分钟，超时迁移见 2.5。"
+    note for NestingTaskService "confirmTask 只做方案确认与硬预占，不再返回开料任务（原动态图 2-2/M12 的职责移交 CuttingTaskService，见表 B2-01 S13）。P10 其余类（CuttingTask、CuttingTaskRepository、LabelService/Label、SortingService/SortingRecord、ReplenishmentService/ReplenishmentRequest）与 NestingDetail、Batch、StockPreemptionRepository、NestingPlanRepository、BatchConsistencyPolicy 受 12 类上限约束不在本图展开，见附表 A-1。"

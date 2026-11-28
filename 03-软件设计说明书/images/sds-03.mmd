@@ -1,0 +1,55 @@
+classDiagram
+    class OrderController {
+        +createOrder()
+        +getOrder()
+        +submitChange()
+    }
+    class OrderService {
+        +importOrder()
+        +splitOrder()
+        +generateBOM()
+        +applyChange()
+    }
+    class DesignFileAdapter {
+        <<interface>>
+        +parse(file)
+    }
+    class ThreeVAdapter
+    class KujialeAdapter
+    class StandardXmlAdapter
+    class ExcelAdapter
+    class SplittingRuleEngine {
+        +validateParts()
+        +validateHardware()
+        +buildBOM()
+    }
+    class BOMService {
+        +createBOM()
+        +versionBOM()
+        +publishBOM()
+    }
+    class ChangeImpactAnalyzer {
+        +analyze()
+        +releaseOrScrap()
+    }
+    class Order {
+        +orderId
+        +orderNo
+        +status
+    }
+    class BOM {
+        +bomId
+        +version
+        +status
+    }
+    OrderController --> OrderService
+    OrderService --> DesignFileAdapter
+    ThreeVAdapter ..|> DesignFileAdapter
+    KujialeAdapter ..|> DesignFileAdapter
+    StandardXmlAdapter ..|> DesignFileAdapter
+    ExcelAdapter ..|> DesignFileAdapter
+    OrderService --> SplittingRuleEngine
+    OrderService --> BOMService
+    OrderService --> ChangeImpactAnalyzer
+    OrderService --> Order
+    BOMService --> BOM

@@ -1,0 +1,16 @@
+sequenceDiagram
+    actor A as 管理员
+    participant M as DataMigrationService
+    participant F as FileService
+    participant DB as MySQL
+
+    A->>M: 创建迁移任务
+    M->>F: 读取源文件
+    F-->>M: 返回文件内容
+    M->>DB: 校验数据并分批写入 migration_job
+    alt 校验或导入失败
+        M->>DB: 回滚当前批次并记录错误报告
+        M-->>A: 返回失败原因
+    else 全部成功
+        M-->>A: 返回迁移成功
+    end

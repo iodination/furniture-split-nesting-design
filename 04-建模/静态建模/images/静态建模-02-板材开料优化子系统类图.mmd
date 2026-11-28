@@ -1,0 +1,206 @@
+classDiagram
+    direction LR
+    namespace 实体类 {
+        class Batch {
+            +Long batchId
+            +String batchCode
+            +String color
+            +Date productionDate
+            +String riskLevel
+        }
+        class Board {
+            +Long boardId
+            +String boardCode
+            +String material
+            +String color
+            +Decimal thickness
+            +Decimal length
+            +Decimal width
+            +Long batchId
+            +String stockStatus
+        }
+        class Remnant {
+            +Long remnantId
+            +String remnantCode
+            +Long sourceBoardId
+            +Decimal length
+            +Decimal width
+            +Long batchId
+            +String status
+        }
+        class Stock {
+            +Long stockId
+            +String itemType
+            +Long itemId
+            +Decimal quantity
+            +Decimal lockedQuantity
+            +availableQuantity() Decimal
+            +lock(qty) boolean
+            +unlock(qty) boolean
+            +deduct(qty) boolean
+        }
+        class StockPreemption {
+            +Long preemptionId
+            +Long taskId
+            +String itemType
+            +Long itemId
+            +Decimal quantity
+            +String status
+            +DateTime expireTime
+            +softPreempt() boolean
+            +hardPreempt() boolean
+            +release() void
+            +consume() void
+        }
+        class NestingPlan {
+            +Long planId
+            +String planNo
+            +int version
+            +Decimal utilization
+            +String status
+            +calculateUtilization() Decimal
+            +confirm() void
+            +invalidate() void
+        }
+        class NestingDetail {
+            +Long detailId
+            +Long partId
+            +Long boardId
+            +Decimal x
+            +Decimal y
+            +boolean rotated
+            +int cuttingSequence
+        }
+        class CuttingTask {
+            +Long taskId
+            +String taskNo
+            +Long planId
+            +String status
+            +String preemptStatus
+            +confirm() void
+            +start() void
+            +finish() void
+            +cancel() void
+        }
+        class Label {
+            +Long labelId
+            +Long partId
+            +String labelContent
+            +int printCount
+            +String status
+            +print() void
+            +reprint(reason) void
+        }
+        class SortingRecord {
+            +Long sortingId
+            +Long taskId
+            +String partCode
+            +DateTime scanTime
+            +String scanResult
+        }
+        class ReplenishmentRequest {
+            +Long replenishmentId
+            +Long originalOrderId
+            +Long originalPartId
+            +String reason
+            +String status
+            +approve() void
+            +appendToPlan() void
+            +createCuttingTask() CuttingTask
+        }
+        class WorkOrder {
+            +Long workOrderId
+            +String workOrderNo
+            +String status
+            +DateTime plannedStart
+            +DateTime plannedEnd
+        }
+        class Part {
+            +Long partId
+            +String partCode
+            +String material
+            +String color
+            +Decimal thickness
+            +String status
+        }
+    }
+    namespace 业务类 {
+        class BoardStockService {
+            +queryAvailable() List
+            +softPreempt(request) StockPreemption
+            +confirmPreempt(taskId) boolean
+            +deduct(taskId) void
+            +release(taskId) void
+        }
+        class RemnantService {
+            +registerRemnant(remnant) Remnant
+            +matchRemnant(part) List
+        }
+        class OrderGroupingService {
+            +groupByMaterial(parts) List
+            +groupByBatch(parts) List
+        }
+        class NestingTaskService {
+            +createTask(group) NestingPlan
+            +confirmTask(taskId) CuttingTask
+            +queueTask(taskId) void
+        }
+        class NestingEngineClient {
+            +optimize(request) NestingResult
+        }
+        class CuttingTaskService {
+            +createCuttingTask(plan) CuttingTask
+            +finishCutting(taskId) void
+            +handleException(taskId, exception) void
+        }
+        class LabelService {
+            +printLabel(partId) Label
+            +reprintLabel(labelId, reason) Label
+        }
+        class SortingService {
+            +scanPart(partCode) SortingRecord
+            +completeSorting(taskId) void
+            +handleException(record) void
+        }
+        class ReplenishmentService {
+            +createReplenishment(request) ReplenishmentRequest
+            +approve(id) void
+            +appendToPlan(id, planId) void
+            +createCuttingTask(id) CuttingTask
+        }
+    }
+    Batch "1" --> "0..*" Board : 包含
+    Board "1" --> "0..*" Remnant : 产生
+    Board "1" --> "0..*" Stock : 入库
+    Remnant "1" --> "0..*" Stock : 入库
+    NestingPlan "1" *-- "1..*" NestingDetail : 包含明细
+    NestingDetail "0..*" --> "1" Part : 对应板件
+    NestingDetail "0..*" --> "0..1" Board : 使用大板
+    NestingPlan "1" --> "0..*" CuttingTask : 生成
+    CuttingTask "1" --> "0..*" StockPreemption : 预占
+    CuttingTask "1" --> "0..*" Label : 生成标签
+    Label "0..*" --> "1" Part : 标识
+    CuttingTask "1" --> "0..*" WorkOrder : 生成工单
+    CuttingTask "1" --> "0..*" SortingRecord : 分拣记录
+    SortingRecord "0..*" --> "1" Part : 扫描板件
+    SortingRecord "0..1" --> "0..*" ReplenishmentRequest : 缺件触发
+    ReplenishmentRequest "0..*" --> "1" Part : 关联原件
+    ReplenishmentRequest "0..1" --> "0..1" NestingPlan : 追加方案
+    ReplenishmentRequest "0..1" --> "0..1" CuttingTask : 生成补件任务
+    BoardStockService ..> Stock : 查询/锁定
+    BoardStockService ..> StockPreemption : 建立预占
+    RemnantService ..> Remnant : 管理余料
+    RemnantService ..> BoardStockService : 回库
+    OrderGroupingService ..> Part : 读取待排版板件
+    NestingTaskService ..> OrderGroupingService : 揉单分组
+    NestingTaskService ..> NestingEngineClient : 调用排版
+    NestingTaskService ..> BoardStockService : 软/硬预占
+    NestingTaskService ..> CuttingTaskService : 生成任务
+    NestingEngineClient ..> NestingPlan : 产出方案
+    CuttingTaskService ..> CuttingTask : 管理任务
+    CuttingTaskService ..> LabelService : 打印标签
+    CuttingTaskService ..> SortingService : 触发分拣
+    LabelService ..> Label : 管理标签
+    SortingService ..> SortingRecord : 记录扫码
+    SortingService ..> ReplenishmentService : 触发补件
+    ReplenishmentService ..> ReplenishmentRequest : 管理补件

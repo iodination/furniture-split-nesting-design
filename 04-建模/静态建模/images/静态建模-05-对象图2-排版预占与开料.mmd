@@ -1,0 +1,62 @@
+classDiagram
+    direction LR
+    class p1["p1 : Part"]
+    p1 : partCode = SO20250919001-C01-P01
+    p1 : material = 实木颗粒板
+    p1 : color = 暖白
+    p1 : thickness = 18
+    p1 : status = 待排版
+    class batch1["batch1 : Batch"]
+    batch1 : batchCode = BATCH-20250910-01
+    batch1 : color = 暖白
+    batch1 : productionDate = 2025-09-10
+    class board1["board1 : Board"]
+    board1 : boardCode = B-2440-1220-001
+    board1 : material = 实木颗粒板
+    board1 : color = 暖白
+    board1 : thickness = 18
+    board1 : length = 2440
+    board1 : width = 1220
+    class np1["np1 : NestingPlan"]
+    np1 : planNo = NP20250920001
+    np1 : version = 1
+    np1 : utilization = 0.92
+    np1 : status = 已确认
+    class nd1["nd1 : NestingDetail"]
+    nd1 : x = 0
+    nd1 : y = 0
+    nd1 : rotated = false
+    nd1 : cuttingSequence = 1
+    class ct1["ct1 : CuttingTask"]
+    ct1 : taskNo = CT20250920001
+    ct1 : status = 已预占
+    ct1 : preemptStatus = 硬预占
+    class sp1["sp1 : StockPreemption"]
+    sp1 : preemptionId = SP001
+    sp1 : itemType = BOARD
+    sp1 : quantity = 1
+    sp1 : status = 硬预占
+    sp1 : expireTime = 2025-09-20-1200
+    class lb1["lb1 : Label"]
+    lb1 : labelContent = SO20250919001-C01-P01
+    lb1 : printCount = 1
+    lb1 : status = 已打印
+    class wo1["wo1 : WorkOrder"]
+    wo1 : workOrderNo = WO20250920001
+    wo1 : status = 已下发
+    class rr1["rr1 : ReportRecord"]
+    rr1 : processType = 开料
+    rr1 : scanTime = 2025-09-21-0915
+    rr1 : idempotentKey = REPORT-001
+    batch1 -- board1 : 批次
+    board1 -- nd1 : 使用大板
+    np1 -- nd1 : 排版明细
+    nd1 -- p1 : 对应板件
+    np1 -- ct1 : 生成任务
+    ct1 -- sp1 : 预占库存
+    sp1 -- board1 : 预占板材
+    ct1 -- lb1 : 打印标签
+    lb1 -- p1 : 标识板件
+    ct1 -- wo1 : 生成工单
+    wo1 -- rr1 : 报工记录
+    rr1 -- p1 : 扫描板件

@@ -1,0 +1,130 @@
+%% 图 B2-01 订单拆单子系统设计类图（对应 UC-ORD-001～UC-ORD-004）
+%% 12 个类；构造型 «interface»/«service»/«repository»/«entity»；关联多重性标在两端
+%% 泛型容器在图中简写为 List/Map，元素类型以《类对象设计》表 B2-03 为准
+classDiagram
+    direction TB
+
+    namespace PKG02应用编排层 {
+        class OrderService {
+            <<service>>
+            +importOrder(orderNo, customerName, deliveryDate, lineCount) Order
+            +updateDeliveryDate(orderNo, newDate, reason) LocalDate
+            +markSplitted(orderNo, bomId) void
+            +queryOrder(orderNo, withBom) Order
+        }
+        class SplittingService {
+            <<service>>
+            -idempotentWindowSec : int
+            +splitOrder(orderNo, fileId) BOM
+            +parseFile(fileId, adapterHint) List
+            +reportViolations(orderNo, violations) String
+        }
+        class ChangeService {
+            <<service>>
+            -approvalChangeTypes : String
+            +applyChange(orderNo, changeType, targetPartCodes) ChangeRequest
+            +previewAffectedParts(changeId) List
+            +previewAffectedTasks(changeId) List
+            +decide(changeId, decision, comment) void
+            +notifyChanged(changeId) void
+        }
+    }
+
+    namespace PKG06订单领域层 {
+        class Order {
+            <<entity>>
+            -orderNo : String
+            -customerName : String
+            -deliveryDate : LocalDate
+            -status : OrderStatus
+            -version : int
+            +changeStatus(status) void
+            +assertSplittable() void
+        }
+    }
+
+    namespace PKG07拆单领域层 {
+        class DesignFileAdapter {
+            <<interface>>
+            +supports(format) boolean
+            +parse(fileId, format) List
+        }
+        class SplittingRuleEngine {
+            <<service>>
+            -maxPartLengthMm : BigDecimal
+            -minEdgeBandingMm : BigDecimal
+            +validateParts(cabinets) List
+            +validateHardware(cabinets) List
+        }
+        class BOMService {
+            <<service>>
+            +createBOM(orderNo, cabinets) BOM
+            +publishBOM(bomId) void
+            +versionBOM(bomId) BOM
+            +querySnapshot(orderNo, version, withHardware) BOM
+        }
+        class BomRepository {
+            <<repository>>
+            +save(bom) BOM
+            +findLatest(orderNo) Optional
+            +findByVersion(orderNo, version) Optional
+        }
+        class BOM {
+            <<entity>>
+            -bomId : Long
+            -orderNo : String
+            -version : int
+            -status : BomStatus
+            -publishedAt : Instant
+            +publish() void
+            +newVersion() BOM
+            +compareWith(other) List
+            +addDetail(detail) void
+        }
+        class BOMDetail {
+            <<entity>>
+            -bomDetailId : Long
+            -itemType : ItemType
+            -partCode : String
+            -quantity : BigDecimal
+            -unit : String
+        }
+        class Part {
+            <<entity>>
+            -partId : Long
+            -partCode : String
+            -material : String
+            -color : String
+            -thicknessMm : BigDecimal
+            -lengthMm : BigDecimal
+            -widthMm : BigDecimal
+            -status : PartStatus
+            -invalidReason : String
+            +generatePartCode(tenantId) String
+            +isInvalid() boolean
+        }
+        class ChangeImpactAnalyzer {
+            <<service>>
+            +analyze(request) List
+            +releaseOrScrap(request) List
+        }
+    }
+
+    OrderService ..> Order : 维护订单与交期
+    SplittingService ..> DesignFileAdapter : 调用解析（IF-REST-005）
+    SplittingService ..> SplittingRuleEngine : 规则校验
+    SplittingService ..> BOMService : 生成与发布 BOM
+    ChangeService ..> ChangeImpactAnalyzer : 影响分析
+    ChangeService ..> BOMService : 版本升级
+    ChangeService ..> Order : 回写订单状态
+    BOMService ..> BomRepository : 持久化
+    BOMService ..> BOM : 管理版本链
+    ChangeImpactAnalyzer ..> BOM : 读取明细判定影响
+    SplittingRuleEngine ..> Part : 置违规标记
+    BOM "1" *-- "1..*" BOMDetail : 包含明细
+    BOMDetail "0..*" --> "1" Part : 引用板件
+    Part "0..*" --> "1" BOM : 归属版本
+
+    note for DesignFileAdapter "四个实现（ThreeVAdapter / KujialeAdapter / StandardXmlAdapter / ExcelAdapter）签名与职责同构，按 format 由容器注入；受 12 类上限约束不在本图展开，见附表 A-1。"
+    note for SplittingService "拆分后承接原 OrderService.splitOrder（见表 B2-01 S1）；PKG-02 内不出现领域规则。"
+    note for ChangeImpactAnalyzer "只输出受影响板件码与 bizKey 列表，跨包联动由 PKG-03 编排（B1 5.3 风险二）。"

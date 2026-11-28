@@ -1,0 +1,53 @@
+%% 图 B3-05 部署图（对应 ADR-01、ADR-02；构件落位见表 B3-06，节点规格见表 B3-07，端口见表 B3-12）
+%% 表达方式：flowchart + 三层 subgraph 模拟 UML 部署图。
+%% 第一层 subgraph = 部署区（3 个）；第二层 = 节点 NODE（6 个）；第三层 = 执行环境/进程，进程内矩形 = 部署的构件 CMP（7 个）。
+%% 跨节点连线一律标注「协议 + 端口」；节点内调用为进程内方法调用，不画协议。
+flowchart LR
+
+  subgraph Z1["部署区一 · 使用端接入区（厂内办公网 / 车间无线网）"]
+    N01["«device» NODE-01 使用端<br/>办公端 PC 浏览器 ×N（办公网 VLAN 10）<br/>车间 PDA / 工控机 ×6（车间无线 VLAN 20）<br/>标签打印机 ×2 · CNC 开料锯 ×2<br/>（设备侧运行时与浏览器，非本系统构件）"]
+  end
+
+  subgraph Z2["部署区二 · 应用与计算区（应用网 VLAN 30，仅内网可达）"]
+    subgraph N02["«execution environment» NODE-02 业务应用主机（2 实例，无状态，可横向复制）"]
+      subgraph P_A1["JVM 进程 A1（systemd 托管，java -jar app.jar，堆 4G）"]
+        K07["CMP-07 接入网关与前端构件<br/>PKG-01｜提供 443 入口与静态资源"]
+        K01["CMP-01 订单拆单构件<br/>PKG-02＋PKG-06＋PKG-07"]
+        K02["CMP-02 板材开料构件<br/>PKG-03＋PKG-08＋PKG-09＋PKG-10"]
+        K03["CMP-03 五金与生产协同构件<br/>PKG-04＋PKG-05＋PKG-11"]
+        K04["CMP-04 平台基础构件<br/>PKG-14＋PKG-15"]
+        K05["CMP-05 集成网关构件<br/>PKG-13"]
+      end
+    end
+    subgraph N03["«execution environment» NODE-03 算法引擎主机（1～4 实例，CPU 密集，独立伸缩）"]
+      subgraph P_A2["算法进程 A2（每实例 8C/16G，单实例并发槽 FAST×2 / FINE×1）"]
+        K06["CMP-06 算法引擎构件<br/>PKG-12｜提供 8080 内网入口"]
+      end
+    end
+  end
+
+  subgraph Z3["部署区三 · 数据与外部区（数据网 VLAN 40 + 厂区出口）"]
+    N04["«node» NODE-04 关系数据库节点<br/>PostgreSQL 16 主备 ×2<br/>业务台账 / 预占 / 幂等键 / outbox 事件<br/>端口 5432"]
+    N05["«node» NODE-05 对象存储节点<br/>S3 兼容（MinIO 4 节点纠删码）<br/>设计图纸 / 标签模板 / 开料文件 / 备份归档<br/>端口 9000"]
+    N06["«external» NODE-06 外部系统节点（非本系统资产）<br/>ERP｜HTTPS 443<br/>MES｜HTTP 8080<br/>WMS｜HTTPS 443"]
+  end
+
+  %% ---- 跨节点连线：协议 + 端口 ----
+  N01 -->|"HTTPS 443（TLS1.2）· IF-REST-001～034"| K07
+  K07 -->|"TCP 9100 RAW/ZPL · SMB 445 开料文件"| N01
+
+  K02 -->|"HTTP/1.1 8080 · IF-ALG-001～004（超时 30s/300s/10s/20s/15s）"| K06
+  N02 -->|"JDBC · PostgreSQL 5432（TLS）· 连接池 20/实例"| N04
+  N02 -->|"S3 API · HTTPS 9000（预签名 URL ≤300s）"| N05
+  N02 -->|"HTTPS 443 / HTTP 8080 · IF-SVC-008（超时 10s，失败入待办队列）"| N06
+  N04 -->|"S3 API · HTTPS 9000 · WAL 与每日全备归档"| N05
+
+  %% ---- 图例 ----
+  subgraph LG["图例"]
+    G1["子图 = 部署区（3 个）／节点 NODE（6 个）；进程框内矩形 = 构件 CMP（7 个）；元素数在设计上限内（≤3 区 / ≤6 节点 / ≤9 构件）"]
+    G2["跨节点连线一律标注「协议 + 端口」；节点内部的 P_A1 内构件之间是进程内方法调用，不标协议（只走 IF-SVC，见图 B3-04）"]
+    G3["A2 不连 NODE-04：算法引擎只接 IF-ALG 契约（请求体自带板件与大板数据），无数据库凭据（ADR-02）"]
+    G4["NODE-04 → NODE-04 的 5432 是主备流复制（同区两台主机，图中合并为一个节点框）"]
+    G5["监控采集（/metrics 8081、8082 与 node_exporter 9100）与备份介质由厂内既有运维网承担，不占本图 6 节点预算，端口与采集方式见 5.1 与附表 A-1"]
+    G6["单厂一期不使用容器编排平台：A1/A2 以 systemd 单元运行同一镜像的构建产物，DB 与对象存储为厂内虚机（ADR-01 部署复杂度取舍的后果）"]
+  end

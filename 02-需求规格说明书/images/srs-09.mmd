@@ -1,0 +1,152 @@
+classDiagram
+    class Order {
+        +orderId
+        +customerId
+        +orderDate
+        +deliveryDate
+        +status
+    }
+    class OrderLine {
+        +orderLineId
+        +orderId
+        +productName
+        +quantity
+    }
+    class Cabinet {
+        +cabinetId
+        +orderLineId
+        +cabinetCode
+        +colorBatch
+    }
+    class Part {
+        +partId
+        +partCode
+        +cabinetId
+        +material
+        +color
+        +thickness
+        +length
+        +width
+        +textureDirection
+        +edgeBanding
+        +status
+    }
+    class BOM {
+        +bomId
+        +orderId
+        +version
+        +status
+    }
+    class BOMDetail {
+        +bomDetailId
+        +bomId
+        +itemType
+        +partId
+        +hardwareId
+        +quantity
+    }
+    class Hardware {
+        +hardwareId
+        +hardwareCode
+        +name
+        +specification
+        +unit
+    }
+    class Board {
+        +boardId
+        +material
+        +color
+        +thickness
+        +length
+        +width
+        +batchId
+        +stockStatus
+    }
+    class Batch {
+        +batchId
+        +batchCode
+        +color
+        +supplier
+        +productionDate
+    }
+    class Remnant {
+        +remnantId
+        +boardId
+        +length
+        +width
+        +batchId
+        +status
+    }
+    class Stock {
+        +stockId
+        +itemType
+        +itemId
+        +warehouseCode
+        +quantity
+        +lockedQuantity
+    }
+    class StockPreemption {
+        +preemptionId
+        +taskId
+        +itemType
+        +itemId
+        +quantity
+        +status
+        +expireTime
+    }
+    class NestingPlan {
+        +planId
+        +version
+        +utilization
+        +status
+    }
+    class CuttingTask {
+        +taskId
+        +planId
+        +status
+        +preemptStatus
+    }
+    class WorkOrder {
+        +workOrderId
+        +orderId
+        +cabinetId
+        +status
+    }
+    class ProcessRecord {
+        +processId
+        +workOrderId
+        +processType
+        +status
+    }
+    class ReportRecord {
+        +reportId
+        +workOrderId
+        +processType
+        +partCode
+        +scanTime
+    }
+    class PickingOrder {
+        +pickingId
+        +pickingNo
+        +workOrderId
+        +status
+    }
+    Order "1" --> "*" OrderLine
+    OrderLine "1" --> "*" Cabinet
+    Cabinet "1" --> "*" Part
+    Order "1" --> "*" BOM
+    BOM "1" --> "*" BOMDetail
+    Part "1" --> "*" BOMDetail
+    Hardware "1" --> "*" BOMDetail
+    Board "*" --> "1" Batch
+    Board "1" --> "*" Remnant
+    Board "1" --> "*" Stock
+    Remnant "1" --> "*" Stock
+    NestingPlan "1" --> "*" Part
+    CuttingTask "1" --> "1" NestingPlan
+    CuttingTask "1" --> "*" StockPreemption
+    Order "1" --> "*" WorkOrder
+    Cabinet "1" --> "*" WorkOrder
+    WorkOrder "1" --> "*" ProcessRecord
+    WorkOrder "1" --> "*" ReportRecord
+    WorkOrder "1" --> "*" PickingOrder

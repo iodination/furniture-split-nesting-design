@@ -1,0 +1,24 @@
+%% 图 B1-04 五金配料与生产协同子系统包图（对应 UC-HW-001～003、UC-PROD-001、UC-RPT-001）
+%% 只画本子系统涉及的 8 个包；P11→P12 是缺料预测（IF-ALG-003）的算法调用，属 R5 唯一入口的正当例外。
+flowchart LR
+  P01["PKG-01 api-gateway<br/>接入网关"]
+  P04["PKG-04 app-hw<br/>UC-HW-001～003"]
+  P05["PKG-05 app-rpt<br/>UC-PROD / UC-RPT"]
+  P11["PKG-11 dom-hw<br/>MOD-HW-01/02、PROD-01、RPT-01"]
+  P12["PKG-12 alg-contract<br/>IF-ALG-003 缺料预测"]
+  P13["PKG-13 int-adapter<br/>MOD-SYS-02"]
+  P14["PKG-14 infra-common<br/>MOD-SEC-01"]
+  P15["PKG-15 kernel-shared<br/>MOD-SYS-01"]
+
+  P01 --> P04
+  P01 --> P05
+  P04 --> P11
+  P05 --> P11
+  P04 -.-> P13
+  P11 --> P12
+  P04 -.-> P14
+  P11 -.-> P14
+  P05 -.-> P14
+  P04 -.-> P15
+  P05 -.-> P15
+  P11 -.-> P15

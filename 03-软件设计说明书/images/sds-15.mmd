@@ -1,0 +1,15 @@
+sequenceDiagram
+    actor M as 厂长/主管
+    participant RQ as ReportQueryService
+    participant RK as ReportKpiService
+    participant D as DashboardService
+    participant DB as MySQL
+
+    M->>RQ: 查询 KPI 报表
+    RQ->>RK: 计算/读取指标
+    RK->>DB: 查询 kpi_stat
+    RK-->>RQ: 返回指标结果
+    RQ-->>M: 展示报表
+    M->>D: 查看看板
+    D->>DB: 查询订单、工单、报工数据
+    D-->>M: 展示生产看板

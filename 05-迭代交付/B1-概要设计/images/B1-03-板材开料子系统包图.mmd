@@ -1,0 +1,25 @@
+%% 图 B1-03 板材开料优化子系统包图（对应 UC-CUT-001～004、UC-PICK-001、UC-REP-001）
+%% 只画本子系统涉及的 8 个包；P09→P12 是算法调用的主入口。实线 = 主依赖，虚线 = 横切依赖。
+flowchart LR
+  P01["PKG-01 api-gateway<br/>接入网关"]
+  P03["PKG-03 app-cut<br/>UC-CUT-001～004"]
+  P08["PKG-08 dom-stock<br/>MOD-CUT-01"]
+  P09["PKG-09 dom-nesting<br/>MOD-CUT-02"]
+  P10["PKG-10 dom-cut<br/>MOD-CUT-03/04、MOD-REP-01"]
+  P12["PKG-12 alg-contract<br/>MOD-CUT-05<br/>IF-ALG-001～004"]
+  P14["PKG-14 infra-common<br/>MOD-SEC-01"]
+  P15["PKG-15 kernel-shared<br/>MOD-SYS-01"]
+
+  P01 --> P03
+  P03 --> P08
+  P03 --> P09
+  P03 --> P10
+  P09 --> P12
+  P03 -.-> P14
+  P08 -.-> P14
+  P09 -.-> P14
+  P10 -.-> P14
+  P03 -.-> P15
+  P08 -.-> P15
+  P09 -.-> P15
+  P10 -.-> P15

@@ -1,0 +1,43 @@
+classDiagram
+    class HardwareBOMService {
+        +buildHardwareBOM()
+        +queryHardware()
+    }
+    class KittingService {
+        +checkKitting()
+        +createPickingOrder()
+    }
+    class PickingService {
+        +scanMaterial()
+        +confirmPicking()
+    }
+    class ReportWorkService {
+        +scanReport()
+        +finishProcess()
+    }
+    class ProgressBoardService {
+        +queryProgress()
+    }
+    class ShortageWarningService {
+        +checkShortage()
+        +sendPurchaseSuggestion()
+    }
+    class WorkOrder {
+        +workOrderId
+        +status
+    }
+    class ProcessRecord {
+        +processId
+        +status
+    }
+    class ReportRecord {
+        +reportId
+        +scanTime
+    }
+    HardwareBOMService --> KittingService
+    KittingService --> PickingService
+    KittingService --> ShortageWarningService
+    WorkOrder --> ProcessRecord
+    WorkOrder --> ReportRecord
+    ReportWorkService --> WorkOrder
+    ProgressBoardService --> WorkOrder

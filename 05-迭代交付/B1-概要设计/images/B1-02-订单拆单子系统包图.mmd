@@ -1,0 +1,21 @@
+%% 图 B1-02 订单拆单管理子系统包图（对应 UC-ORD-001～UC-ORD-004）
+%% 只画本子系统涉及的 7 个包；实线 = 主依赖，虚线 = 横切依赖。
+flowchart LR
+  P01["PKG-01 api-gateway<br/>接入网关"]
+  P02["PKG-02 app-ord<br/>UC-ORD-001～004"]
+  P06["PKG-06 dom-order<br/>MOD-ORD-01"]
+  P07["PKG-07 dom-split<br/>MOD-ORD-02～04"]
+  P13["PKG-13 int-adapter<br/>MOD-SYS-02"]
+  P14["PKG-14 infra-common<br/>MOD-SEC-01"]
+  P15["PKG-15 kernel-shared<br/>MOD-SYS-01"]
+
+  P01 --> P02
+  P02 --> P06
+  P02 --> P07
+  P02 -.-> P13
+  P01 -.-> P14
+  P06 -.-> P14
+  P07 -.-> P14
+  P02 -.-> P15
+  P06 -.-> P15
+  P07 -.-> P15

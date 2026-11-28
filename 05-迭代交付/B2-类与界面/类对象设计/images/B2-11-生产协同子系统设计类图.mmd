@@ -1,0 +1,51 @@
+%% 图 B2-11 生产协同设计类图（对应 UC-PROD-001、UC-HW-003、UC-RPT-001）
+%% 5 个类：3 个领域服务 + 1 个抽象类 + 1 个实体；与图 B2-03（五金部分）合计 12 类。
+classDiagram
+    direction TB
+
+    namespace PKG11生产协同领域层 {
+        class ReportWorkService {
+            <<service>>
+            -idempotentTtlSec : int
+            +scanReport(partCode, workOrderNo, nodeCode, scanTime, offlineFlag) ReportRecord
+            +finishProcess(workOrderNo, processType) void
+        }
+        class AbstractReportService {
+            <<abstract>>
+            #caliberVersion : String
+            +aggregate(dimension, from, to) Map
+            #resolveCaliber(kpiType) String
+        }
+        class ProgressBoardService {
+            <<service>>
+            -refreshWindowSec : int
+            +queryProgress(dimension, from, to) Map
+            +riskFlags(orderNo) List
+        }
+        class ReportKpiService {
+            <<service>>
+            -frozenCaliber : boolean
+            +calculateUtilization(from, to) KpiStat
+            +calculateKittingRate(from, to) KpiStat
+        }
+        class WorkOrder {
+            <<entity>>
+            -workOrderId : Long
+            -workOrderNo : String
+            -orderNo : String
+            -cabinetCode : String
+            -status : WorkOrderStatus
+            +start() void
+            +complete() void
+        }
+    }
+
+    AbstractReportService <|-- ProgressBoardService
+    AbstractReportService <|-- ReportKpiService
+    ReportWorkService ..> WorkOrder : 更新工单与工序
+    ReportWorkService ..> ProgressBoardService : 刷新看板
+    ProgressBoardService ..> WorkOrder : 只读聚合
+    ProgressBoardService ..> ReportKpiService : 复用 KPI 口径.
+
+    note for AbstractReportService "抽象类：aggregate 固定「取数→按口径折算→按维度汇总」骨架，resolveCaliber 由子类实现；两子类共享同一变更理由（口径变化），故选继承而非组合，见 3.1 R4。"
+    note for ReportWorkService "报工幂等键 TTL 见 2.5 节；未上图类：ProcessRecord、ReportRecord、KpiStat（见附表 A-1）。"

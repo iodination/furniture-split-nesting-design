@@ -1,0 +1,48 @@
+classDiagram
+    direction LR
+    class c1["c1 : Customer"]
+    c1 : customerName = 甲客户
+    c1 : phone = 13800000000
+    class so1["so1 : Order"]
+    so1 : orderNo = SO20250919001
+    so1 : deliveryDate = 2025-10-15
+    so1 : status = 已拆单
+    class ol1["ol1 : OrderLine"]
+    ol1 : productName = 整体衣柜
+    ol1 : quantity = 1
+    class cab1["cab1 : Cabinet"]
+    cab1 : cabinetCode = C01
+    cab1 : colorBatch = BATCH-20250910-01
+    class p1["p1 : Part"]
+    p1 : partCode = SO20250919001-C01-P01
+    p1 : material = 实木颗粒板
+    p1 : color = 暖白
+    p1 : thickness = 18
+    p1 : status = 待排版
+    class df1["df1 : DesignFile"]
+    df1 : fileName = kujiale-001.xml
+    df1 : fileType = XML
+    df1 : parseStatus = 解析成功
+    class bom1["bom1 : BOM"]
+    bom1 : version = 1
+    bom1 : status = 已发布
+    class bd1["bd1 : BOMDetail"]
+    bd1 : itemType = PART
+    bd1 : quantity = 1
+    class hw1["hw1 : Hardware"]
+    hw1 : hardwareCode = HW-HINGE-001
+    hw1 : name = 铰链
+    hw1 : unit = 个
+    class bd2["bd2 : BOMDetail"]
+    bd2 : itemType = HARDWARE
+    bd2 : quantity = 4
+    c1 -- so1 : 下单
+    so1 -- ol1 : 包含
+    ol1 -- cab1 : 拆分为
+    cab1 -- p1 : 包含板件
+    so1 -- df1 : 关联设计文件
+    so1 -- bom1 : 拥有 BOM
+    bom1 -- bd1 : 板件明细
+    p1 -- bd1 : 引用
+    bom1 -- bd2 : 五金明细
+    hw1 -- bd2 : 引用

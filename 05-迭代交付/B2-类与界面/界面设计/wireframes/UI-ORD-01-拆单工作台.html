@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>UI-ORD-01 拆单工作台（线框）</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#fff;color:#333;font-family:"Microsoft YaHei","SimSun",sans-serif;font-size:13px}
+.canvas{width:1440px;height:900px;overflow:hidden;display:flex;flex-direction:column;border:1px solid #ccc}
+/* 标题栏 */
+.topbar{height:48px;background:#f2f2f2;border-bottom:1px solid #ccc;display:flex;align-items:center;padding:0 16px;flex:0 0 48px}
+.topbar .logo{font-size:14px;font-weight:bold;letter-spacing:1px}
+.topbar .title{margin-left:14px;font-size:13px}
+.topbar .end{border:1px solid #333;background:#fff;padding:1px 6px;font-size:12px;margin-left:10px}
+.topbar .right{margin-left:auto;display:flex;gap:14px;font-size:12px}
+/* 面包屑 */
+.crumb{height:40px;border-bottom:1px solid #ccc;display:flex;align-items:center;padding:0 16px;gap:6px;font-size:12px;flex:0 0 40px}
+.tag{border:1px solid #333;background:#f2f2f2;padding:1px 6px;font-size:12px;line-height:16px;display:inline-block;white-space:nowrap}
+.tag.solid{background:#333;color:#fff}
+.muted{font-size:12px}
+/* 主体 */
+.body{flex:1 1 auto;display:flex;overflow:hidden}
+/* 左栏 */
+.left{width:320px;flex:0 0 320px;border-right:1px solid #ccc;display:flex;flex-direction:column;background:#fff}
+.pane-head{height:38px;background:#f2f2f2;border-bottom:1px solid #ccc;display:flex;align-items:center;padding:0 12px;font-weight:bold;font-size:13px}
+.pane-head .cnt{margin-left:auto;font-weight:normal;font-size:12px}
+.filters{padding:8px 12px;border-bottom:1px solid #ccc;display:flex;flex-direction:column;gap:6px}
+.filters .row{display:flex;align-items:center;gap:6px;font-size:12px}
+.input{border:1px solid #ccc;background:#fff;padding:2px 6px;min-width:96px;font-size:12px}
+.btn{border:1px solid #333;background:#fff;padding:3px 10px;font-size:12px;display:inline-block;text-align:center;white-space:nowrap}
+.btn.primary{background:#333;color:#fff}
+.btn.lg{padding:6px 16px;font-size:13px}
+.btn.dis{background:#f2f2f2;color:#333;border-style:dashed}
+table{border-collapse:collapse;width:100%;table-layout:fixed}
+th,td{border-bottom:1px solid #ccc;border-right:1px solid #ccc;padding:0 6px;font-size:12px;height:34px;text-align:left;overflow:hidden;white-space:nowrap}
+th{background:#f2f2f2;font-weight:bold;height:30px;border-bottom:1px solid #333}
+tr.sel td{background:#f2f2f2;font-weight:bold}
+td.c,th.c{text-align:center}
+.pane-foot{border-top:1px solid #ccc;padding:6px 12px;font-size:12px;display:flex;align-items:center;gap:8px;margin-top:auto}
+/* 主区 */
+.main{flex:1 1 auto;display:flex;flex-direction:column;padding:12px;gap:8px;overflow:hidden}
+.info{height:58px;border:1px solid #ccc;background:#f2f2f2;display:flex;align-items:center;padding:8px 12px;gap:20px;flex:0 0 58px}
+.info .item{display:flex;flex-direction:column;gap:2px}
+.info .k{font-size:11px}
+.info .v{font-size:13px;font-weight:bold}
+.info .st{margin-left:auto;display:flex;gap:6px;align-items:center}
+.filezone{height:72px;border:1px solid #ccc;display:flex;align-items:center;padding:8px 12px;gap:14px;flex:0 0 72px}
+.filezone .fname{font-weight:bold}
+.filezone .fmeta{font-size:12px}
+.filezone .acts{margin-left:auto;display:flex;gap:8px;align-items:center}
+.tip{min-height:32px;border:1px solid #333;background:#f2f2f2;padding:6px 12px;font-size:12px;display:flex;align-items:center;gap:10px;flex:0 0 32px}
+.toolbar{height:38px;display:flex;align-items:center;gap:8px;border-bottom:1px solid #ccc;flex:0 0 38px}
+.toolbar .sp{margin-left:auto;display:flex;gap:8px}
+.grid{flex:1 1 auto;border:1px solid #ccc;border-bottom:0;overflow:hidden;display:flex;flex-direction:column}
+.grid .scroll{overflow:hidden}
+.actbar{height:46px;flex:0 0 46px;border:1px solid #ccc;border-top:0;background:#f2f2f2;display:flex;align-items:center;gap:8px;padding:0 12px}
+.actbar .sp{margin-left:auto;display:flex;gap:8px}
+.bad{font-weight:bold}
+.footer{height:32px;flex:0 0 32px;border-top:1px solid #ccc;background:#f2f2f2;display:flex;align-items:center;padding:0 16px;gap:20px;font-size:11px}
+.footer .r{margin-left:auto;display:flex;gap:14px}
+</style>
+</head>
+<body>
+<div class="canvas">
+
+  <!-- 标题栏 -->
+  <div class="topbar">
+    <span class="logo">定制家具拆单与板材优化协同系统</span>
+    <span class="title">UI-ORD-01 拆单工作台</span>
+    <span class="end">办公 Web 端 · 1440×900</span>
+    <span class="right"><span>租户 T-001</span><span>角色：拆单员</span><span>张三</span><span>2026-11-21 10:24</span></span>
+  </div>
+
+  <!-- 面包屑 / 全局操作 -->
+  <div class="crumb">
+    <span>首页</span><span>/</span><span>订单拆单</span><span>/</span><span>拆单工作台</span>
+    <span class="tag">F2 解析</span><span class="tag">F4 提交拆单</span>
+    <span class="muted" style="margin-left:auto">未保存草稿：0 处</span>
+  </div>
+
+  <div class="body">
+    <!-- 左栏：待拆单订单 -->
+    <div class="left">
+      <div class="pane-head">待拆单订单<span class="cnt">共 7 单 / 已选 1</span></div>
+      <div class="filters">
+        <div class="row"><span>交期起</span><span class="input">2026-11-20</span><span>至</span><span class="input">2026-12-31</span></div>
+        <div class="row"><span>状态</span><span class="input">待拆单、拆单中</span><span class="btn" style="margin-left:auto">查询</span></div>
+      </div>
+      <div class="grid" style="border:0">
+        <div class="scroll">
+          <table>
+            <colgroup><col style="width:112px"><col style="width:104px"><col style="width:70px"><col style="width:34px"></colgroup>
+            <thead><tr><th>订单号</th><th>客户</th><th>交期</th><th class="c">板件</th></tr></thead>
+            <tbody>
+              <tr class="sel"><td>ORD-2026-0001</td><td>张记家居</td><td>11-30</td><td class="c">42</td></tr>
+              <tr><td>ORD-2026-0002</td><td>明德全屋</td><td>12-05</td><td class="c">65</td></tr>
+              <tr><td>ORD-2026-0003</td><td>华庭定制</td><td>11-26</td><td class="c">18</td></tr>
+              <tr><td>ORD-2026-0004</td><td>锦华衣柜</td><td>12-08</td><td class="c">96</td></tr>
+              <tr><td>ORD-2026-0005</td><td>张记家居</td><td>12-11</td><td class="c">31</td></tr>
+              <tr><td>ORD-2026-0006</td><td>宏发家具</td><td>12-15</td><td class="c">54</td></tr>
+              <tr><td>ORD-2026-0007</td><td>明德全屋</td><td>12-20</td><td class="c">12</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="pane-foot">
+        <span class="btn">批量拆单</span>
+        <span class="muted">选中订单后按 F4 可直接提交</span>
+      </div>
+    </div>
+
+    <!-- 主区 -->
+    <div class="main">
+      <!-- 订单基本信息条 -->
+      <div class="info">
+        <div class="item"><span class="k">订单号</span><span class="v">ORD-2026-0001</span></div>
+        <div class="item"><span class="k">客户 / 项目</span><span class="v">张记家居 · 主卧+厅柜</span></div>
+        <div class="item"><span class="k">交期</span><span class="v">2026-11-30</span></div>
+        <div class="item"><span class="k">当前 BOM 版本</span><span class="v">v2（2026-11-20 已发布）</span></div>
+        <div class="st">
+          <span class="tag">订单状态：拆单中</span>
+          <span class="tag solid">数据时间 10:24:05</span>
+        </div>
+      </div>
+
+      <!-- 设计文件区 -->
+      <div class="filezone">
+        <div>
+          <div class="fname">主卧+厅柜_v3.3vj</div>
+          <div class="fmeta">格式 三维家 · 大小 18.4 MB · 版本 v3 · 上传人 张三 · 上传时间 10:21:40</div>
+        </div>
+        <div class="acts">
+          <span class="btn">下载图纸</span>
+          <span class="btn">重新上传</span>
+          <span class="btn primary">解析（F2）</span>
+        </div>
+      </div>
+
+      <!-- 提示条：解析结果 + 进度 -->
+      <div class="tip">
+        <span class="tag solid">解析完成</span>
+        <span>提取柜体 6 个、板件 42 件、五金 18 项；规则校验通过 40 条、告警 2 条、失败 1 条。</span>
+        <span style="margin-left:auto">解析任务 P-20261121-003 · 耗时 11.6s</span>
+      </div>
+
+      <!-- 工具条 -->
+      <div class="toolbar">
+        <span class="tag solid">全部 42</span><span class="tag">校验失败 1</span><span class="tag">告警 2</span><span class="tag">已人工修正 0</span>
+        <span class="input" style="min-width:180px">板件号 / 柜体 / 材质 关键字</span>
+        <span class="btn">筛选</span>
+        <span class="sp"><span class="btn">人工修正</span><span class="btn">批量改封边</span><span class="btn">导出 Excel</span></span>
+      </div>
+
+      <!-- 板件表格 -->
+      <div class="grid">
+        <div class="scroll">
+          <table>
+            <colgroup>
+              <col style="width:34px"><col style="width:74px"><col style="width:96px"><col style="width:128px">
+              <col style="width:62px"><col style="width:62px"><col style="width:52px"><col style="width:80px">
+              <col style="width:74px"><col style="width:52px"><col style="width:96px"><col style="width:52px"><col style="width:96px">
+            </colgroup>
+            <thead>
+              <tr>
+                <th class="c">#</th><th>板件临时号</th><th>柜体</th><th>板件名</th>
+                <th class="c">长/mm</th><th class="c">宽/mm</th><th class="c">厚/mm</th><th>材质</th>
+                <th>花色</th><th class="c">纹理</th><th>封边（四边）</th><th class="c">数量</th><th>校验</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td class="c">1</td><td>B-0001</td><td>主卧-侧板</td><td>侧板左</td><td class="c">2000</td><td class="c">580</td><td class="c">18</td><td>实木颗粒板</td><td>白橡</td><td class="c">顺长</td><td>1/1/1/0</td><td class="c">2</td><td>通过</td></tr>
+              <tr><td class="c">2</td><td>B-0002</td><td>主卧-侧板</td><td>侧板右</td><td class="c">2000</td><td class="c">580</td><td class="c">18</td><td>实木颗粒板</td><td>白橡</td><td class="c">顺长</td><td>1/1/1/0</td><td class="c">2</td><td>通过</td></tr>
+              <tr><td class="c">3</td><td>B-0003</td><td>主卧-顶板</td><td>顶板</td><td class="c">2400</td><td class="c">580</td><td class="c">18</td><td>实木颗粒板</td><td>白橡</td><td class="c">顺长</td><td>1/1/1/1</td><td class="c">1</td><td>通过</td></tr>
+              <tr><td class="c">4</td><td>B-0004</td><td>主卧-底板</td><td>底板</td><td class="c">2400</td><td class="c">580</td><td class="c">18</td><td>实木颗粒板</td><td>白橡</td><td class="c">顺长</td><td>1/1/1/1</td><td class="c">1</td><td>通过</td></tr>
+              <tr><td class="c">5</td><td>B-0005</td><td>主卧-门板</td><td>门板左</td><td class="c">1996</td><td class="c">396</td><td class="c">18</td><td>多层实木</td><td>白橡</td><td class="c">无</td><td>1/1/1/1</td><td class="c">2</td><td>告警：花色与柜体不一致</td></tr>
+              <tr><td class="c">6</td><td>B-0006</td><td>主卧-层板</td><td>层板</td><td class="c">560</td><td class="c">542</td><td class="c">18</td><td>实木颗粒板</td><td>白橡</td><td class="c">顺宽</td><td>1/1/1/1</td><td class="c">5</td><td>通过</td></tr>
+              <tr><td class="c">7</td><td class="bad">B-0007</td><td>主卧-背板</td><td>背板</td><td class="bad c">2600</td><td class="c">1200</td><td class="c">9</td><td>密度板</td><td>白橡</td><td class="c">无</td><td>0/0/0/0</td><td class="c">1</td><td class="bad">失败：尺寸超出大板规格</td></tr>
+              <tr><td class="c">8</td><td>B-0008</td><td>厅柜-侧板</td><td>侧板左</td><td class="c">2200</td><td class="c">400</td><td class="c">18</td><td>实木颗粒板</td><td>白橡</td><td class="c">顺长</td><td>1/1/1/0</td><td class="c">2</td><td>通过</td></tr>
+              <tr><td class="c">9</td><td>B-0009</td><td>厅柜-层板</td><td>层板</td><td class="c">900</td><td class="c">380</td><td class="c">18</td><td>实木颗粒板</td><td>白橡</td><td class="c">顺宽</td><td>1/1/1/1</td><td class="c">6</td><td>通过</td></tr>
+              <tr><td class="c">10</td><td>B-0010</td><td>厅柜-门板</td><td>门板</td><td class="c">2196</td><td class="c">446</td><td class="c">18</td><td>多层实木</td><td>白橡</td><td class="c">无</td><td>1/1/1/1</td><td class="c">4</td><td>通过</td></tr>
+              <tr><td class="c">11</td><td>B-0011</td><td>厅柜-拉条</td><td>拉条</td><td class="c">900</td><td class="c">80</td><td class="c">18</td><td>实木颗粒板</td><td>白橡</td><td class="c">顺长</td><td>0/0/0/0</td><td class="c">4</td><td>通过</td></tr>
+              <tr><td class="c">12</td><td>B-0012</td><td>厅柜-顶板</td><td>顶板</td><td class="c">1800</td><td class="c">400</td><td class="c">18</td><td>实木颗粒板</td><td>白橡</td><td class="c">顺长</td><td>1/1/1/1</td><td class="c">1</td><td>告警：五金数量与孔位不匹配</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 底部操作条 -->
+      <div class="actbar">
+        <span class="tag">板件码：提交拆单后由 IF-SVC-001 统一签发（租户内唯一，12 位）</span>
+        <span class="sp">
+          <span class="btn">保存草稿</span>
+          <span class="btn">重新校验</span>
+          <span class="btn dis">提交拆单（校验失败 1 条，不可提交）</span>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 页脚：状态覆盖说明 -->
+  <div class="footer">
+    <span>线框说明：纯结构稿，灰阶 #fff / #f2f2f2 / #ccc / #333，无配色、无图标、无阴影；画布 1440×900。</span>
+    <span class="r">
+      <span>本界面状态覆盖：正常（解析完成）· 加载中（解析进度条）· 空数据（无待拆单订单）· 失败重试（解析失败可重试）</span>
+      <span>UI-ORD-01 / v1</span>
+    </span>
+  </div>
+
+</div>
+</body>
+</html>

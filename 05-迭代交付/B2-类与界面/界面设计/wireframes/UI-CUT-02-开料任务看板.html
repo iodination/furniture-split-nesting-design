@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>UI-CUT-02 开料任务看板（线框）</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#fff;color:#333;font-family:"Microsoft YaHei","SimSun",sans-serif;font-size:13px}
+.canvas{width:1440px;height:900px;overflow:hidden;display:flex;flex-direction:column;border:1px solid #ccc}
+.topbar{height:48px;background:#f2f2f2;border-bottom:1px solid #ccc;display:flex;align-items:center;padding:0 16px;flex:0 0 48px}
+.topbar .logo{font-size:14px;font-weight:bold;letter-spacing:1px}
+.topbar .title{margin-left:14px;font-size:13px}
+.topbar .end{border:1px solid #333;background:#fff;padding:1px 6px;font-size:12px;margin-left:10px}
+.topbar .right{margin-left:auto;display:flex;gap:14px;font-size:12px}
+.crumb{height:40px;border-bottom:1px solid #ccc;display:flex;align-items:center;padding:0 16px;gap:6px;font-size:12px;flex:0 0 40px}
+.tag{border:1px solid #333;background:#f2f2f2;padding:1px 6px;font-size:12px;line-height:16px;display:inline-block;white-space:nowrap}
+.tag.solid{background:#333;color:#fff}
+.tag.big{font-size:13px;padding:2px 8px}
+.btn{border:1px solid #333;background:#fff;padding:3px 10px;font-size:12px;display:inline-block;white-space:nowrap;text-align:center}
+.btn.primary{background:#333;color:#fff}
+.btn.lg{padding:12px 16px;font-size:15px;font-weight:bold}
+.btn.dis{background:#f2f2f2;border-style:dashed}
+.body{flex:1 1 auto;display:flex;flex-direction:column;padding:12px;gap:8px;overflow:hidden}
+/* 扫码工具条 */
+.scanbar{height:72px;flex:0 0 72px;border:1px solid #333;display:flex;align-items:center;padding:8px 12px;gap:12px;background:#fff}
+.scanbar .lab{font-size:13px;font-weight:bold}
+.scanbar .scan{flex:1 1 auto;border:1px solid #333;height:48px;display:flex;align-items:center;padding:0 12px;font-size:14px;background:#f2f2f2}
+.scanbar .acts{display:flex;gap:8px}
+.tip{height:34px;flex:0 0 34px;border:1px solid #333;background:#f2f2f2;display:flex;align-items:center;padding:0 12px;font-size:12px;gap:10px}
+.content{flex:1 1 auto;display:flex;gap:12px;overflow:hidden}
+.kanban{flex:1 1 auto;display:flex;gap:8px;overflow:hidden}
+.col{width:230px;flex:0 0 230px;display:flex;flex-direction:column;gap:6px;overflow:hidden}
+.col .h{height:34px;flex:0 0 34px;background:#f2f2f2;border:1px solid #ccc;display:flex;align-items:center;padding:0 8px;font-weight:bold;font-size:13px}
+.col .h .n{margin-left:auto;font-weight:normal;font-size:12px}
+.card{border:1px solid #ccc;background:#fff;padding:6px 8px;display:flex;flex-direction:column;gap:3px}
+.card.sel{border:1px solid #333;background:#f2f2f2}
+.card .t{font-size:13px;font-weight:bold;display:flex;align-items:center;gap:4px}
+.card .m{font-size:11px}
+.card .row{display:flex;gap:6px;align-items:center;font-size:11px}
+.bar{height:8px;background:#f2f2f2;border:1px solid #ccc;position:relative;margin-top:2px}
+.bar .fill{height:100%;background:#333}
+.detail{width:460px;flex:0 0 460px;border:1px solid #ccc;display:flex;flex-direction:column;overflow:hidden}
+.detail .h{height:34px;flex:0 0 34px;background:#f2f2f2;border-bottom:1px solid #333;display:flex;align-items:center;padding:0 10px;font-weight:bold;font-size:13px}
+.detail .h .n{margin-left:auto;font-weight:normal;font-size:12px}
+.sec{padding:8px 10px;display:flex;flex-direction:column;gap:5px;border-bottom:1px solid #ccc}
+.sec .sh{font-size:12px;font-weight:bold}
+.kv{display:flex;font-size:12px;gap:8px;border-bottom:1px dotted #ccc;padding:2px 0}
+.kv .k{width:88px;flex:0 0 88px}
+.kv .v{font-weight:bold}
+.qty{display:flex;align-items:center;gap:8px;font-size:12px}
+.input{border:1px solid #333;background:#fff;padding:6px 8px;font-size:14px;min-width:80px;text-align:center}
+table{border-collapse:collapse;width:100%;table-layout:fixed}
+th,td{border-bottom:1px solid #ccc;border-right:1px solid #ccc;padding:0 6px;font-size:12px;height:30px;text-align:left;white-space:nowrap;overflow:hidden}
+th{background:#f2f2f2;font-weight:bold;border-bottom:1px solid #333}
+td.c,th.c{text-align:center}
+.dacts{margin-top:auto;border-top:1px solid #ccc;padding:8px 10px;display:flex;flex-direction:column;gap:6px}
+.dacts .row{display:flex;gap:6px}
+.footer{height:32px;flex:0 0 32px;border-top:1px solid #ccc;background:#f2f2f2;display:flex;align-items:center;padding:0 16px;gap:20px;font-size:11px}
+.footer .r{margin-left:auto;display:flex;gap:14px}
+</style>
+</head>
+<body>
+<div class="canvas">
+
+  <div class="topbar">
+    <span class="logo">定制家具拆单与板材优化协同系统</span>
+    <span class="title">UI-CUT-02 开料任务看板</span>
+    <span class="end">车间端 · 工控机触屏 · 1440×900</span>
+    <span class="right"><span>工位 CNC-01</span><span>角色：开料工</span><span>赵六</span><span>2026-11-21 11:32</span></span>
+  </div>
+
+  <div class="crumb">
+    <span>车间首页</span><span>/</span><span>板材开料</span><span>/</span><span>开料任务看板</span>
+    <span class="tag">触屏：点选卡片后使用右侧大按钮，不支持拖拽</span>
+    <span class="tag solid" style="margin-left:auto">看板刷新：每 30 秒（手动刷新常驻）</span>
+  </div>
+
+  <div class="body">
+    <!-- 扫码工具条 -->
+    <div class="scanbar">
+      <span class="lab">扫码 / 输码</span>
+      <div class="scan">扫描任务单二维码或板件码（12 位）…</div>
+      <div class="acts">
+        <span class="btn lg">补打标签</span>
+        <span class="btn lg">异常上报</span>
+        <span class="btn lg primary">刷新看板</span>
+      </div>
+    </div>
+
+    <!-- 提示条：离线 -->
+    <div class="tip">
+      <span class="tag solid">离线</span>
+      <span>CNC-01 与网络断开 2 分 10 秒：任务下发与完工确认已入本地待办队列（3 条），恢复后按序补传并幂等去重。</span>
+      <span style="margin-left:auto">最后同步 11:29:51</span>
+    </div>
+
+    <div class="content">
+      <!-- 四列看板 -->
+      <div class="kanban">
+        <!-- 待开工 -->
+        <div class="col">
+          <div class="h">待开工<span class="n">2</span></div>
+          <div class="card">
+            <div class="t">CT-2026-0031 <span class="tag">高</span></div>
+            <div class="m">方案 NP-0111-004 · 批次 B2026112101</div>
+            <div class="row"><span>板件 42</span><span>大板 12</span><span>硬预占 12 张</span></div>
+            <div class="row"><span>设备 CNC-01</span><span>计划 11:40</span></div>
+          </div>
+          <div class="card">
+            <div class="t">CT-2026-0032 <span class="tag">中</span></div>
+            <div class="m">方案 NP-0111-005 · 批次 B2026112102</div>
+            <div class="row"><span>板件 28</span><span>大板 8</span><span>硬预占 8 张</span></div>
+            <div class="row"><span>设备 CNC-02</span><span>计划 13:10</span></div>
+          </div>
+        </div>
+
+        <!-- 进行中 -->
+        <div class="col">
+          <div class="h">进行中<span class="n">2</span></div>
+          <div class="card sel">
+            <div class="t">CT-2026-0029 <span class="tag solid">已选中</span></div>
+            <div class="m">方案 NP-0111-002 · 批次 B2026112101</div>
+            <div class="row"><span>板件 36</span><span>大板 10</span><span>已开 4 张</span></div>
+            <div class="bar"><div class="fill" style="width:41%"></div></div>
+            <div class="row"><span>开工 11:02</span><span>操作 赵六</span></div>
+          </div>
+          <div class="card">
+            <div class="t">CT-2026-0030 <span class="tag">中</span></div>
+            <div class="m">方案 NP-0111-003 · 批次 B2026112102</div>
+            <div class="row"><span>板件 24</span><span>大板 6</span><span>已开 3 张</span></div>
+            <div class="bar"><div class="fill" style="width:50%"></div></div>
+            <div class="row"><span>设备 CNC-02</span><span>开工 11:20</span></div>
+          </div>
+        </div>
+
+        <!-- 待完工确认 -->
+        <div class="col">
+          <div class="h">待完工确认<span class="n">1</span></div>
+          <div class="card">
+            <div class="t">CT-2026-0028 <span class="tag">待确认</span></div>
+            <div class="m">方案 NP-0111-001 · 批次 B2026112101</div>
+            <div class="row"><span>板件 30</span><span>大板 9</span><span>已开 9</span></div>
+            <div class="bar"><div class="fill" style="width:100%"></div></div>
+            <div class="row"><span>余料 3 块待登记</span></div>
+          </div>
+        </div>
+
+        <!-- 已完成 -->
+        <div class="col">
+          <div class="h">已完成<span class="n">2</span></div>
+          <div class="card">
+            <div class="t">CT-2026-0027 <span class="tag">已完成</span></div>
+            <div class="m">方案 NP-0110-009 · 批次 B2026112003</div>
+            <div class="row"><span>板件 40</span><span>实开 9 张</span><span>释放 1 张</span></div>
+            <div class="row"><span>余料 2 块 · 已回库</span></div>
+          </div>
+          <div class="card">
+            <div class="t">CT-2026-0026 <span class="tag">已完成</span></div>
+            <div class="m">方案 NP-0110-008 · 批次 B2026112002</div>
+            <div class="row"><span>板件 52</span><span>实开 12 张</span></div>
+            <div class="row"><span>标签补打 1 次</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 右侧：任务详情与报工 -->
+      <div class="detail">
+        <div class="h">任务详情<span class="n">CT-2026-0029</span></div>
+
+        <div class="sec">
+          <div class="sh">任务信息</div>
+          <div class="kv"><span class="k">任务号</span><span class="v">CT-2026-0029</span></div>
+          <div class="kv"><span class="k">方案号</span><span class="v">NP-20261121-002（已确认 v1）</span></div>
+          <div class="kv"><span class="k">批次 / 大板</span><span class="v">B2026112101 / 2440×1220×18</span></div>
+          <div class="kv"><span class="k">板件 / 大板数</span><span class="v">36 件 / 10 张</span></div>
+          <div class="kv"><span class="k">硬预占</span><span class="v">10 张（审批号 无 · 常规）</span></div>
+          <div class="kv"><span class="k">设备 / 状态</span><span class="v">CNC-01 / 进行中</span></div>
+        </div>
+
+        <div class="sec">
+          <div class="sh">完工确认：实际用量（必填）</div>
+          <div class="qty">
+            <span>实际开料张数</span>
+            <div class="input">4</div>
+            <span class="tag">≤ 硬预占 10 张</span>
+          </div>
+          <div class="kv"><span class="k">校验规则</span><span class="v">1 ~ 10 的整数，超出返回 CUT-422-002</span></div>
+          <div class="kv"><span class="k">未用预占</span><span class="v">完工时自动释放（6 张）</span></div>
+        </div>
+
+        <div class="sec">
+          <div class="sh">余料登记（完工时必须逐块确认）</div>
+          <table>
+            <colgroup><col style="width:120px"><col style="width:110px"><col style="width:70px"><col style="width:70px"></colgroup>
+            <thead><tr><th>余料码</th><th class="c">尺寸/mm</th><th class="c">可复用</th><th class="c">库位</th></tr></thead>
+            <tbody>
+              <tr><td>RM-0029-001</td><td class="c">610×580</td><td class="c">是</td><td class="c">A-03</td></tr>
+              <tr><td>RM-0029-002</td><td class="c">440×610</td><td class="c">是</td><td class="c">A-04</td></tr>
+              <tr><td>RM-0029-003</td><td class="c">180×300</td><td class="c">否</td><td class="c">废料区</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="dacts">
+          <div class="row">
+            <span class="btn lg" style="flex:1">扫码开工</span>
+            <span class="btn lg primary" style="flex:1">扫码完工确认</span>
+          </div>
+          <div class="row">
+            <span class="btn" style="flex:1">打印本任务标签（36 张）</span>
+            <span class="btn" style="flex:1">取消任务（需主管）</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <span>线框说明：纯结构稿，灰阶 #fff / #f2f2f2 / #ccc / #333，无配色、无图标、无阴影；画布 1440×900。</span>
+    <span class="r">
+      <span>本界面状态覆盖：正常（四列看板）· 加载中（看板聚合刷新中）· 空数据（当班无任务）· 失败重试（断网离线入队、补传失败重试）</span>
+      <span>UI-CUT-02 / v1</span>
+    </span>
+  </div>
+
+</div>
+</body>
+</html>

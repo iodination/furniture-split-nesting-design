@@ -1,0 +1,135 @@
+classDiagram
+    direction LR
+    namespace 实体类 {
+        class Hardware {
+            +Long hardwareId
+            +String hardwareCode
+            +String name
+            +String specification
+            +String unit
+        }
+        class WorkOrder {
+            +Long workOrderId
+            +String workOrderNo
+            +Long orderId
+            +Long cabinetId
+            +String status
+            +start() void
+            +complete() void
+        }
+        class ProcessRecord {
+            +Long processId
+            +Long workOrderId
+            +String processType
+            +String status
+            +DateTime finishedTime
+        }
+        class ReportRecord {
+            +Long reportId
+            +Long workOrderId
+            +String processType
+            +String partCode
+            +DateTime scanTime
+            +String idempotentKey
+            +scanReport() void
+            +isDuplicate() boolean
+        }
+        class PickingOrder {
+            +Long pickingId
+            +String pickingNo
+            +Long workOrderId
+            +String status
+            +confirmPicking() void
+        }
+        class PickingDetail {
+            +Long detailId
+            +Long pickingId
+            +Long hardwareId
+            +Decimal requiredQty
+            +Decimal pickedQty
+            +String status
+            +scanVerify(code, qty) boolean
+        }
+        class KittingRecord {
+            +Long kittingId
+            +Long orderId
+            +DateTime checkTime
+            +String status
+            +String shortageDetail
+        }
+        class ShortageWarning {
+            +Long warningId
+            +Long hardwareId
+            +Long orderId
+            +Decimal shortageQty
+            +String warningLevel
+            +String status
+            +Decimal suggestedQty
+            +String pushStatus
+        }
+        class KpiStat {
+            +Long kpiId
+            +String kpiType
+            +String dimension
+            +String period
+            +Decimal value
+            +DateTime calculatedAt
+        }
+    }
+    namespace 业务类 {
+        class HardwareBOMService {
+            +buildHardwareBOM(orderId) List
+            +queryHardware(orderId) List
+        }
+        class KittingService {
+            +checkKitting(orderId) KittingRecord
+            +createPickingOrder(orderId) PickingOrder
+        }
+        class PickingService {
+            +scanMaterial(code, qty) boolean
+            +confirmPicking(pickingId) void
+        }
+        class ReportWorkService {
+            +scanReport(scan) ReportRecord
+            +finishProcess(workOrderId, processType) void
+        }
+        class ProgressBoardService {
+            +queryProgress(orderId) ProgressView
+        }
+        class ShortageWarningService {
+            +checkShortage(orderId) List
+            +sendPurchaseSuggestion(warningId) void
+        }
+        class ReportKpiService {
+            +calculateUtilization() KpiStat
+            +calculateErrorRate() KpiStat
+            +calculateKittingRate() KpiStat
+            +calculateOnTimeDelivery() KpiStat
+            +calculateRemnantReuse() KpiStat
+        }
+    }
+    WorkOrder "1" *-- "0..*" ProcessRecord : 包含工序
+    WorkOrder "1" --> "0..*" ReportRecord : 报工记录
+    WorkOrder "1" --> "0..*" PickingOrder : 领料需求
+    WorkOrder "1" --> "0..*" KittingRecord : 齐套校验
+    PickingOrder "1" *-- "1..*" PickingDetail : 包含明细
+    PickingDetail "0..*" --> "1" Hardware : 领用五金
+    KittingRecord "1" --> "0..*" ShortageWarning : 缺料预警
+    KittingRecord "1" --> "0..*" PickingOrder : 生成领料单
+    ShortageWarning "0..*" --> "1" Hardware : 缺料五金
+    HardwareBOMService ..> Hardware : 读取五金主数据
+    KittingService ..> HardwareBOMService : 获取五金需求
+    KittingService ..> KittingRecord : 写入齐套结果
+    KittingService ..> PickingService : 生成领料单
+    KittingService ..> ShortageWarningService : 库存不足
+    PickingService ..> PickingOrder : 管理领料单
+    PickingService ..> PickingDetail : 扫码核验
+    ReportWorkService ..> WorkOrder : 更新工单
+    ReportWorkService ..> ProcessRecord : 更新工序
+    ReportWorkService ..> ReportRecord : 写报工记录
+    ReportWorkService ..> ProgressBoardService : 刷新看板
+    ProgressBoardService ..> WorkOrder : 查询工单
+    ProgressBoardService ..> ProcessRecord : 查询工序
+    ProgressBoardService ..> ReportRecord : 查询报工
+    ShortageWarningService ..> ShortageWarning : 管理缺料预警
+    ReportKpiService ..> KpiStat : 生成 KPI 统计

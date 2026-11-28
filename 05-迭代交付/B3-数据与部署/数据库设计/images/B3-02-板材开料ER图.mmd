@@ -1,0 +1,141 @@
+erDiagram
+    %% B3-02 板材开料优化子系统 ER 图（对应 UC-CUT-001 ～ UC-CUT-004、UC-PICK-001、UC-REP-001）
+    %% 11 个实体；t_sorting_record 与 t_replenishment_request 按 part_code 引用订单拆单子系统（不建外键）
+
+    t_batch {
+        INTEGER id PK "主键"
+        VARCHAR tenant_id "租户"
+        VARCHAR batch_no UK "批次号 租户内唯一"
+        VARCHAR material_code "材质编码"
+        VARCHAR color_code "花色编码"
+        DECIMAL thickness_mm "板厚"
+        VARCHAR color_diff_group "色差分组"
+        VARCHAR qc_status "PASS/HOLD/REJECT"
+    }
+
+    t_board {
+        INTEGER id PK "主键"
+        VARCHAR tenant_id "租户"
+        INTEGER batch_id FK "指向 t_batch"
+        VARCHAR board_no UK "板垛号"
+        DECIMAL width_mm "大板宽"
+        DECIMAL height_mm "大板高"
+        VARCHAR board_status "IN_STOCK/OCCUPIED/CONSUMED/SCRAPPED"
+        VARCHAR location_code "库位"
+    }
+
+    t_stock {
+        INTEGER id PK "主键"
+        VARCHAR tenant_id "租户"
+        INTEGER board_id FK "指向 t_board 且唯一 1:1"
+        VARCHAR spec_key "规格键 材质|花色|厚度|规格"
+        INTEGER quantity "在库张数"
+        INTEGER locked_quantity "锁定张数"
+        INTEGER available_quantity "派生列 = 在库-锁定"
+    }
+
+    t_stock_preemption {
+        INTEGER id PK "主键"
+        VARCHAR tenant_id "租户"
+        INTEGER stock_id FK "指向 t_stock"
+        VARCHAR preemption_no UK "预占单号"
+        VARCHAR biz_key "业务键 有效期内唯一"
+        INTEGER preempt_qty "预占张数"
+        VARCHAR preempt_status "SOFT/HARD/CONSUMED/RELEASED/CANCELLED"
+        TIMESTAMP expire_at "软预占到期时刻 TTL<=30min"
+        INTEGER cutting_task_id FK "硬预占回填 软预占为空"
+    }
+
+    t_remnant {
+        INTEGER id PK "主键"
+        VARCHAR tenant_id "租户"
+        INTEGER batch_id FK "指向 t_batch"
+        INTEGER source_task_id FK "来源开料任务 可空"
+        INTEGER source_board_id FK "来源大板 可空"
+        VARCHAR remnant_code UK "余料码"
+        DECIMAL width_mm "余料宽"
+        DECIMAL height_mm "余料高"
+        SMALLINT reusable "1 可复用 0 不可复用"
+        VARCHAR remnant_status "IN_STOCK/RESERVED/USED/SCRAPPED"
+    }
+
+    t_nesting_plan {
+        INTEGER id PK "主键"
+        VARCHAR tenant_id "租户"
+        INTEGER batch_id FK "指向 t_batch 可空"
+        VARCHAR plan_no UK "方案号"
+        INTEGER plan_version UK "版本号 与方案号组合唯一"
+        VARCHAR group_key "揉单分组键"
+        VARCHAR plan_status "DRAFT/OPTIMIZING/FEASIBLE/CONFIRMED/INVALIDATED/EXPIRED"
+        VARCHAR source_tag "OPTIMAL/FEASIBLE_FALLBACK"
+        DECIMAL utilization_rate "利用率 4 位小数"
+        DECIMAL kerf_mm "锯缝 2~6mm"
+    }
+
+    t_nesting_detail {
+        INTEGER id PK "主键"
+        VARCHAR tenant_id "租户"
+        INTEGER plan_id FK "指向 t_nesting_plan 组合成员"
+        INTEGER board_stock_id FK "落位到哪一本台账 可空"
+        VARCHAR part_code "板件码 跨子系统引用"
+        INTEGER board_index "第几张大板"
+        DECIMAL x_mm "落位 X"
+        DECIMAL y_mm "落位 Y"
+        INTEGER cut_seq "切割顺序 一刀切"
+    }
+
+    t_cutting_task {
+        INTEGER id PK "主键"
+        VARCHAR tenant_id "租户"
+        INTEGER plan_id FK "指向 t_nesting_plan"
+        VARCHAR task_no UK "任务号"
+        VARCHAR device_code "设备编码 与方案组合唯一"
+        VARCHAR task_status "PENDING/CONFIRMED/STARTED/FINISHED/CANCELLED"
+        INTEGER preempt_qty "硬预占量 复本"
+        INTEGER actual_board_qty "实际用量 CHECK<=硬预占量"
+    }
+
+    t_label {
+        INTEGER id PK "主键"
+        VARCHAR tenant_id "租户"
+        INTEGER task_id FK "指向 t_cutting_task"
+        VARCHAR part_code UK "一个板件一张标签"
+        VARCHAR label_content "标签内容 ZPL 最大1024"
+        INTEGER print_count "打印次数 CHECK<=3"
+        VARCHAR label_status "PENDING/PRINTED/VOID"
+    }
+
+    t_sorting_record {
+        INTEGER id PK "主键"
+        VARCHAR tenant_id "租户"
+        VARCHAR part_code "板件码 跨子系统引用"
+        VARCHAR sorting_batch_no UK "分拣批次 与板件码组合唯一"
+        VARCHAR scan_result "OK/DUPLICATE/MISSING/WRONG"
+        VARCHAR exception_type "异常类型"
+        TIMESTAMP scanned_at "扫码时间"
+    }
+
+    t_replenishment_request {
+        INTEGER id PK "主键"
+        VARCHAR tenant_id "租户"
+        INTEGER plan_id FK "追加到的方案 可空"
+        INTEGER cutting_task_id FK "补件任务 可空"
+        VARCHAR rep_no UK "补件单号"
+        VARCHAR original_part_code "原板件码 追溯锚点"
+        VARCHAR replenish_status "APPLIED/APPROVED/APPENDED/TASK_CREATED/REJECTED/CLOSED"
+        INTEGER qty "补件数量"
+    }
+
+    t_batch ||--o{ t_board : "含 1:N"
+    t_board ||--|| t_stock : "一垛一账 1:1"
+    t_stock ||--o{ t_stock_preemption : "可被多条预占 1:N"
+    t_batch ||--o{ t_remnant : "批次 1:N"
+    t_batch ||--o{ t_nesting_plan : "批次 1:N"
+    t_cutting_task ||--o| t_stock_preemption : "硬预占回填 1:0..1"
+    t_nesting_plan ||--o{ t_nesting_detail : "组合 1:N"
+    t_nesting_plan ||--o{ t_cutting_task : "多设备 1:N"
+    t_cutting_task ||--o{ t_label : "打印标签 1:N"
+    t_cutting_task ||--o{ t_remnant : "产生余料 1:N"
+    t_stock ||--o{ t_nesting_detail : "落位台账 1:N"
+    t_nesting_plan ||--o{ t_replenishment_request : "补件追加 1:N"
+    t_cutting_task ||--o{ t_replenishment_request : "补件任务 1:N"

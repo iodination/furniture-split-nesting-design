@@ -1,0 +1,20 @@
+sequenceDiagram
+    actor U as 拆单员
+    participant C as OrderController
+    participant S as OrderService
+    participant A as DesignFileAdapter
+    participant R as SplittingRuleEngine
+    participant B as BOMService
+    participant DB as MySQL
+
+    U->>C: 上传/选择设计文件
+    C->>S: splitOrder(orderId, file)
+    S->>A: parse(file)
+    A-->>S: 统一设计中间模型
+    S->>R: validateAndBuild(中间模型)
+    R-->>S: 板件、五金、封边、孔位数据
+    S->>B: createBOM(orderId, data)
+    B->>DB: 保存 BOM 主表和明细
+    B-->>S: BOM 版本号
+    S-->>C: 拆单结果
+    C-->>U: 展示 BOM 与异常

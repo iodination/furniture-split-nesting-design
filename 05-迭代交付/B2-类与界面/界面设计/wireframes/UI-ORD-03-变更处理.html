@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>UI-ORD-03 变更处理（线框）</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#fff;color:#333;font-family:"Microsoft YaHei","SimSun",sans-serif;font-size:13px}
+.canvas{width:1440px;height:900px;overflow:hidden;display:flex;flex-direction:column;border:1px solid #ccc}
+.topbar{height:48px;background:#f2f2f2;border-bottom:1px solid #ccc;display:flex;align-items:center;padding:0 16px;flex:0 0 48px}
+.topbar .logo{font-size:14px;font-weight:bold;letter-spacing:1px}
+.topbar .title{margin-left:14px;font-size:13px}
+.topbar .end{border:1px solid #333;background:#fff;padding:1px 6px;font-size:12px;margin-left:10px}
+.topbar .right{margin-left:auto;display:flex;gap:14px;font-size:12px}
+.crumb{height:40px;border-bottom:1px solid #ccc;display:flex;align-items:center;padding:0 16px;gap:6px;font-size:12px;flex:0 0 40px}
+.tag{border:1px solid #333;background:#f2f2f2;padding:1px 6px;font-size:12px;line-height:16px;display:inline-block;white-space:nowrap}
+.tag.solid{background:#333;color:#fff}
+.btn{border:1px solid #333;background:#fff;padding:3px 10px;font-size:12px;display:inline-block;white-space:nowrap;text-align:center}
+.btn.primary{background:#333;color:#fff}
+.btn.lg{padding:8px 14px;font-size:13px;font-weight:bold}
+.btn.dis{background:#f2f2f2;border-style:dashed}
+.body{flex:1 1 auto;display:flex;overflow:hidden}
+.left{width:288px;flex:0 0 288px;border-right:1px solid #ccc;display:flex;flex-direction:column}
+.pane-head{height:38px;background:#f2f2f2;border-bottom:1px solid #ccc;display:flex;align-items:center;padding:0 12px;font-weight:bold;font-size:13px}
+.pane-head .cnt{margin-left:auto;font-weight:normal;font-size:12px}
+table{border-collapse:collapse;width:100%;table-layout:fixed}
+th,td{border-bottom:1px solid #ccc;border-right:1px solid #ccc;padding:0 6px;font-size:12px;height:34px;text-align:left;overflow:hidden;white-space:nowrap}
+th{background:#f2f2f2;font-weight:bold;height:30px;border-bottom:1px solid #333}
+td.c,th.c{text-align:center}
+tr.sel td{background:#f2f2f2;font-weight:bold}
+.side-foot{margin-top:auto;border-top:1px solid #ccc;padding:8px 12px;font-size:11px;display:flex;flex-direction:column;gap:6px}
+.mid{flex:1 1 auto;display:flex;flex-direction:column;padding:12px;gap:8px;overflow:hidden;border-right:1px solid #ccc}
+.info{height:60px;flex:0 0 60px;border:1px solid #ccc;background:#f2f2f2;display:flex;align-items:center;padding:8px 12px;gap:18px}
+.info .item{display:flex;flex-direction:column;gap:2px}
+.info .k{font-size:11px}.info .v{font-size:13px;font-weight:bold}
+.info .sp{margin-left:auto;display:flex;gap:6px;align-items:center}
+.sect{flex:1 1 auto;border:1px solid #ccc;display:flex;flex-direction:column;overflow:hidden}
+.sect .h{height:30px;flex:0 0 30px;background:#f2f2f2;border-bottom:1px solid #333;display:flex;align-items:center;padding:0 10px;font-size:12px;font-weight:bold}
+.sect .h .n{margin-left:auto;font-weight:normal}
+.tip{height:34px;flex:0 0 34px;border:1px solid #333;background:#f2f2f2;display:flex;align-items:center;padding:0 12px;font-size:12px;gap:10px}
+.right{width:380px;flex:0 0 380px;display:flex;flex-direction:column;overflow:hidden}
+.sec{padding:8px 12px;border-bottom:1px solid #ccc;display:flex;flex-direction:column;gap:6px}
+.sec .sh{font-size:12px;font-weight:bold;border-bottom:1px solid #333;padding-bottom:3px}
+.kv{display:flex;font-size:12px;gap:8px;border-bottom:1px dotted #ccc;padding:2px 0}
+.kv .k{width:92px;flex:0 0 92px}
+.kv .v{font-weight:bold}
+.kpi2{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.kpi2 .c{border:1px solid #ccc;padding:6px;display:flex;flex-direction:column;gap:2px}
+.kpi2 .k{font-size:11px}.kpi2 .v{font-size:17px;font-weight:bold}
+.ta{border:1px solid #333;background:#fff;min-height:76px;padding:8px;font-size:12px}
+.acts{margin-top:auto;border-top:1px solid #ccc;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.acts .row{display:flex;gap:6px}
+.footer{height:32px;flex:0 0 32px;border-top:1px solid #ccc;background:#f2f2f2;display:flex;align-items:center;padding:0 16px;gap:20px;font-size:11px}
+.footer .r{margin-left:auto;display:flex;gap:14px}
+</style>
+</head>
+<body>
+<div class="canvas">
+
+  <div class="topbar">
+    <span class="logo">定制家具拆单与板材优化协同系统</span>
+    <span class="title">UI-ORD-03 变更处理</span>
+    <span class="end">办公 Web 端 · 1440×900</span>
+    <span class="right"><span>租户 T-001</span><span>角色：车间主管（审批）</span><span>周八</span><span>2026-11-21 14:12</span></span>
+  </div>
+
+  <div class="crumb">
+    <span>首页</span><span>/</span><span>订单拆单</span><span>/</span><span>变更处理</span>
+    <span class="tag">F5 重新分析影响</span><span class="tag">F9 批准并执行</span>
+    <span class="tag solid" style="margin-left:auto">变更必须保留完整 BOM 版本链</span>
+  </div>
+
+  <div class="body">
+    <!-- 左：变更申请列表 -->
+    <div class="left">
+      <div class="pane-head">变更申请<span class="cnt">4 条 / 待审批 1</span></div>
+      <table>
+        <colgroup><col style="width:112px"><col style="width:92px"><col style="width:84px"></colgroup>
+        <thead><tr><th>变更号</th><th>类型</th><th>状态</th></tr></thead>
+        <tbody>
+          <tr class="sel"><td>CH-2026-0011</td><td>尺寸变更</td><td>待审批</td></tr>
+          <tr><td>CH-2026-0010</td><td>五金变更</td><td>执行中</td></tr>
+          <tr><td>CH-2026-0009</td><td>数量增减</td><td>已批准</td></tr>
+          <tr><td>CH-2026-0008</td><td>整单取消</td><td>已驳回</td></tr>
+        </tbody>
+      </table>
+      <div class="side-foot">
+        <span>筛选：订单 ORD-2026-0001 · 近 30 天</span>
+        <span class="tag">已交付订单仅允许走补件/售后</span>
+        <span class="tag">并发变更以最新 BOM 版本为准</span>
+        <span class="btn">新建变更</span>
+      </div>
+    </div>
+
+    <!-- 中：变更详情 + 影响分析 -->
+    <div class="mid">
+      <div class="info">
+        <div class="item"><span class="k">变更号</span><span class="v">CH-2026-0011</span></div>
+        <div class="item"><span class="k">订单</span><span class="v">ORD-2026-0001</span></div>
+        <div class="item"><span class="k">变更类型</span><span class="v">尺寸变更（柜体加宽 30mm）</span></div>
+        <div class="item"><span class="k">发起</span><span class="v">张三 · 10:58</span></div>
+        <div class="sp">
+          <span class="tag">影响分析：已完成</span>
+          <span class="tag solid">数据时间 14:11:30</span>
+        </div>
+      </div>
+
+      <!-- 变更项 -->
+      <div class="sect" style="flex:0 0 190px">
+        <div class="h">变更项<span class="n">3 项 / 目标板件 4 件</span></div>
+        <table>
+          <colgroup><col style="width:38px"><col style="width:112px"><col style="width:96px"><col style="width:78px"><col style="width:84px"><col style="width:84px"><col style="width:96px"></colgroup>
+          <thead><tr><th class="c">#</th><th>目标板件码</th><th>柜体</th><th>字段</th><th class="c">原值</th><th class="c">新值</th><th>生效方式</th></tr></thead>
+          <tbody>
+            <tr><td class="c">1</td><td>001000400023</td><td>主卧-顶板</td><td>宽度 mm</td><td class="c">580</td><td class="c">610</td><td>生成新 BOM 版本</td></tr>
+            <tr><td class="c">2</td><td>001000400024</td><td>主卧-底板</td><td>宽度 mm</td><td class="c">580</td><td class="c">610</td><td>生成新 BOM 版本</td></tr>
+            <tr><td class="c">3</td><td>001000400047</td><td>主卧-层板</td><td>数量 件</td><td class="c">5</td><td class="c">4</td><td>作废 1 件排版明细</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- 影响分析 -->
+      <div class="sect">
+        <div class="h">影响分析结果<span class="n">IF-REST-010 · 影响 6 类对象 / 待执行 5 项</span></div>
+        <table>
+          <colgroup><col style="width:150px"><col style="width:150px"><col style="width:52px"><col style="width:196px"><col style="width:86px"></colgroup>
+          <thead><tr><th>受影响对象</th><th>对象标识</th><th class="c">数量</th><th>处置动作</th><th class="c">执行状态</th></tr></thead>
+          <tbody>
+            <tr><td>未开料板件</td><td>8 件板件码…0023/0024/0047</td><td class="c">8</td><td>作废排版明细 + 释放软预占</td><td class="c">待执行</td></tr>
+            <tr><td>已开料可复用板件</td><td>主卧-层板 3 件</td><td class="c">3</td><td>转余料登记（IF-REST-021）</td><td class="c">待执行</td></tr>
+            <tr><td>已开料不可复用板件</td><td>主卧-层板 1 件</td><td class="c">1</td><td>报废登记（记报废原因）</td><td class="c">待执行</td></tr>
+            <tr><td>已领五金</td><td>三合一 2 项 / 木榫 1 项</td><td class="c">2</td><td>生成退库单或补料</td><td class="c">待执行</td></tr>
+            <tr><td>排版方案 / 开料任务</td><td>NP-20261121-002 / CT-2026-0029</td><td class="c">1</td><td>作废方案并重排，任务置重排态</td><td class="c">待执行</td></tr>
+            <tr><td>分拣记录</td><td>SR-20261121-03</td><td class="c">0</td><td>无需处理（未进入分拣）</td><td class="c">无需执行</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="tip">
+        <span class="tag solid">风险提示</span>
+        <span>本变更涉及跨批次板材（B2026112101 / B2026111802），重排后存在色差风险，须车间主管授权并留痕。</span>
+        <span style="margin-left:auto">重排预计新增 1 张大板 · 利用率预计 87.62% → 86.90%</span>
+      </div>
+    </div>
+
+    <!-- 右：审批与影响摘要 -->
+    <div class="right">
+      <div class="pane-head">审批<span class="cnt">CH-2026-0011</span></div>
+
+      <div class="sec">
+        <div class="sh">影响摘要</div>
+        <div class="kpi2">
+          <div class="c"><span class="k">订单行</span><span class="v">2</span></div>
+          <div class="c"><span class="k">柜体</span><span class="v">3</span></div>
+          <div class="c"><span class="k">板件</span><span class="v">12</span></div>
+          <div class="c"><span class="k">五金项</span><span class="v">3</span></div>
+          <div class="c"><span class="k">开料任务</span><span class="v">1</span></div>
+          <div class="c"><span class="k">影响交期</span><span class="v">否</span></div>
+        </div>
+      </div>
+
+      <div class="sec">
+        <div class="sh">审批链与权限</div>
+        <div class="kv"><span class="k">发起人</span><span class="v">张三（拆单员）</span></div>
+        <div class="kv"><span class="k">当前节点</span><span class="v">车间主管审批</span></div>
+        <div class="kv"><span class="k">下一节点</span><span class="v">厂长（仅跨批次时）</span></div>
+        <div class="kv"><span class="k">权限校验</span><span class="v">通过（IF-REST-011）</span></div>
+      </div>
+
+      <div class="sec">
+        <div class="sh">审批意见（驳回必填，≥10 字）</div>
+        <div class="ta">同意加宽，跨批次请按批次优先使用 B2026111802 存量，重排后须重新核验五金齐套。</div>
+        <div class="kv"><span class="k">已选处置</span><span class="v">批准并执行（含重排）</span></div>
+      </div>
+
+      <div class="acts">
+        <div class="row"><span class="btn lg primary" style="flex:1">批准并执行（F9）</span><span class="btn lg" style="flex:0 0 96px">驳回</span></div>
+        <div class="row"><span class="btn" style="flex:1">仅批准（不执行）</span><span class="btn" style="flex:1">生成新版 BOM</span></div>
+        <div class="row"><span class="btn" style="flex:1">导出影响清单</span><span class="btn dis" style="flex:1">撤回变更（已审批不可撤回）</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <span>线框说明：纯结构稿，灰阶 #fff / #f2f2f2 / #ccc / #333，无配色、无图标、无阴影；画布 1440×900。</span>
+    <span class="r">
+      <span>本界面状态覆盖：正常（影响分析完成待审批）· 加载中（影响分析计算中）· 空数据（近 30 天无变更）· 失败重试（分析失败可重跑，补偿项可在补偿队列重试）</span>
+      <span>UI-ORD-03 / v1</span>
+    </span>
+  </div>
+
+</div>
+</body>
+</html>

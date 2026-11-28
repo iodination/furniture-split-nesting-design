@@ -1,0 +1,114 @@
+erDiagram
+    %% B3-03 五金配料与生产协同子系统 ER 图（对应 UC-HW-001 ～ UC-HW-003、UC-PROD-001、UC-RPT-001）
+    %% 9 个实体；t_kitting_record 与 t_kpi_stat 按 order_no 引用其他子系统（不建外键）
+
+    t_hardware {
+        INTEGER id PK "主键"
+        VARCHAR tenant_id "租户"
+        VARCHAR hardware_code UK "五金编码 租户内唯一"
+        VARCHAR hardware_name "名称"
+        VARCHAR specification "规格 参与领料防错"
+        VARCHAR unit "PCS/SET/M/M2/KG"
+        DECIMAL unit_price "单价 金额 12,2"
+        DECIMAL safety_stock_qty "安全库存"
+    }
+
+    t_work_order {
+        INTEGER id PK "主键"
+        VARCHAR tenant_id "租户"
+        VARCHAR work_order_no UK "工单号"
+        VARCHAR order_no "订单号 跨子系统引用"
+        VARCHAR cabinet_no "柜体号 跨子系统引用"
+        VARCHAR wo_status "PENDING/RUNNING/PAUSED/FINISHED/CANCELLED"
+        INTEGER priority "优先级 1~9"
+    }
+
+    t_kitting_record {
+        INTEGER id PK "主键"
+        VARCHAR tenant_id "租户"
+        VARCHAR check_no UK "齐套校验单号"
+        VARCHAR order_no "订单号 跨子系统引用"
+        VARCHAR kitting_result "FULL/PARTIAL/NONE"
+        INTEGER shortage_count "缺料项数"
+        SMALLINT block_flag "1 阻断开料 0 放行"
+        TEXT shortage_detail "缺料明细 JSON"
+        TIMESTAMP checked_at "校验时间"
+    }
+
+    t_picking_order {
+        INTEGER id PK "主键"
+        VARCHAR tenant_id "租户"
+        INTEGER work_order_id FK "指向 t_work_order"
+        VARCHAR picking_no UK "领料单号"
+        VARCHAR picking_status "CREATED/PICKING/CONFIRMED/PARTIAL/CLOSED/CANCELLED"
+        DECIMAL total_demand_qty "需求合计"
+        DECIMAL total_picked_qty "已领合计 CHECK<=需求"
+    }
+
+    t_picking_detail {
+        INTEGER id PK "主键"
+        VARCHAR tenant_id "租户"
+        INTEGER picking_id FK "指向 t_picking_order 组合成员"
+        INTEGER hardware_id FK "指向 t_hardware"
+        VARCHAR hardware_code "五金编码"
+        VARCHAR spec_snapshot "规格快照 防错用"
+        DECIMAL demand_qty "需求量 CHECK>0"
+        DECIMAL picked_qty "已领量 CHECK<=需求量"
+        DECIMAL amount "金额 12,2"
+    }
+
+    t_shortage_warning {
+        INTEGER id PK "主键"
+        VARCHAR tenant_id "租户"
+        INTEGER work_order_id FK "指向 t_work_order 可空"
+        INTEGER hardware_id FK "指向 t_hardware"
+        VARCHAR warning_no UK "预警单号"
+        DECIMAL shortage_qty "缺料量 CHECK>0"
+        VARCHAR severity "HIGH/MEDIUM/LOW"
+        DECIMAL suggestion_qty "建议采购量 CHECK>=缺料量"
+        INTEGER horizon_days "预测窗口 1~30 天"
+        VARCHAR warning_status "OPEN/ADVISED/PUSHED/RESOLVED/CLOSED"
+        VARCHAR push_status "PENDING/PUSHED/FAILED"
+    }
+
+    t_process_record {
+        INTEGER id PK "主键"
+        VARCHAR tenant_id "租户"
+        INTEGER work_order_id FK "指向 t_work_order"
+        VARCHAR node_code UK "CUT/EDGE/DRILL/PACK 与工单组合唯一"
+        VARCHAR process_status "PENDING/IN_PROGRESS/FINISHED/SKIPPED"
+        TIMESTAMP finished_at "完成时间 完工态必填"
+    }
+
+    t_report_record {
+        INTEGER id PK "主键"
+        VARCHAR tenant_id "租户"
+        INTEGER work_order_id FK "指向 t_work_order"
+        INTEGER process_record_id FK "指向 t_process_record 可空"
+        VARCHAR part_code "板件码 跨子系统引用"
+        VARCHAR node_code "工序节点"
+        VARCHAR idempotent_key UK "幂等键 板件+节点+工单"
+        TIMESTAMP scanned_at "扫码时间"
+        VARCHAR upload_source "ONLINE/OFFLINE"
+    }
+
+    t_kpi_stat {
+        INTEGER id PK "主键"
+        VARCHAR tenant_id "租户"
+        VARCHAR kpi_type UK "五类 KPI"
+        VARCHAR dimension_type UK "ORDER/CABINET/WORK_ORDER/MATERIAL/TENANT"
+        VARCHAR dimension_code UK "维度编码"
+        DATE period_start UK "统计周期起"
+        DATE period_end UK "统计周期止"
+        DECIMAL kpi_value "指标值"
+        VARCHAR caliber_version UK "口径版本 未固化不许出数"
+    }
+
+    t_work_order ||--o{ t_picking_order : "多次领料 1:N"
+    t_picking_order ||--o{ t_picking_detail : "组合 1:N"
+    t_hardware ||--o{ t_picking_detail : "M:N 经明细表"
+    t_work_order ||--o{ t_shortage_warning : "按工单定位 1:N"
+    t_hardware ||--o{ t_shortage_warning : "缺料项 1:N"
+    t_work_order ||--o{ t_process_record : "四类节点 1:N"
+    t_work_order ||--o{ t_report_record : "报工 1:N"
+    t_process_record ||--o{ t_report_record : "推进节点 1:N"

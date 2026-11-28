@@ -1,0 +1,55 @@
+classDiagram
+    class BoardStockService {
+        +queryAvailable()
+        +softPreempt(request)
+        +confirmPreempt(taskId)
+        +deduct()
+        +release()
+    }
+    class RemnantService {
+        +registerRemnant()
+        +matchRemnant()
+    }
+    class OrderGroupingService {
+        +groupByMaterial()
+        +groupByBatch()
+    }
+    class NestingTaskService {
+        +createTask()
+        +confirmTask()
+        +queueTask()
+    }
+    class NestingEngineClient {
+        +optimize(request)
+    }
+    class CuttingTaskService {
+        +createCuttingTask()
+        +finishCutting()
+    }
+    class LabelService {
+        +printLabel()
+        +reprintLabel()
+    }
+    class SortingService {
+        +scanPart()
+        +completeSorting()
+        +handleException()
+    }
+    class ReplenishmentService {
+        +createReplenishment()
+        +appendToPlan()
+    }
+    class StockPreemption {
+        +preemptionId
+        +status
+        +expireTime
+    }
+    BoardStockService --> StockPreemption
+    RemnantService --> BoardStockService
+    OrderGroupingService --> NestingTaskService
+    NestingTaskService --> NestingEngineClient
+    NestingTaskService --> BoardStockService
+    NestingTaskService --> CuttingTaskService
+    CuttingTaskService --> LabelService
+    CuttingTaskService --> SortingService
+    SortingService --> ReplenishmentService
